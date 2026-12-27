@@ -1,0 +1,44 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vee) v(nb1) v(nc1) v(nc2) v(ne2) v(ntap) v(nout)
+
+  * --- AC Bode: Fuzz 0 / 0.5 / 1.0 (Vol=1.0, rsrc=1m) ---
+  foreach fz 0.0 0.5 1.0
+    alterparam rsrc=1m
+    alterparam fuzz=$fz
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ffge_ac_f{$fz} mg ph
+  end
+
+  * --- AC Bode: 拾音器源阻抗加载敏感性 (rsrc=1m/5k/10k/50k, Fuzz=0.8, Vol=1.0) ---
+  foreach rs 1m 5k 10k 50k
+    alterparam rsrc=$rs
+    alterparam fuzz=0.8
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ffge_ac_rs_{$rs} mg ph
+  end
+
+  * --- 稳态瞬态 (0.2s 预热, rsrc=1m): 1kHz 100mV 峰值, Fuzz=0.5 / 1.0 ---
+  foreach fz 0.5 1.0
+    alterparam rsrc=1m
+    alterparam fuzz=$fz
+    alterparam vol=1.0
+    reset
+    tran 20.8333u 0.22 0.20 20.8333u
+    meas tran q2c_max max v(nc2)
+    meas tran q2c_min min v(nc2)
+    meas tran out_pp pp v(nout)
+    wrdata out/ffge_tran_f{$fz}.txt v(nout) v(nc2)
+  end
+.endc

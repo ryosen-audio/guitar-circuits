@@ -1,0 +1,31 @@
+.title KiCad schematic
+.model __RV1 potentiometer( r=99k position=0.5 )
+.include ../../lib/helion_spice.lib
+.options rshunt=1e12
+.ac dec 20 20 20k
+.model QMOD_Q2 NPN(IS=7.049f BF=677 BR=2.359 VAF=100)
+.model QMOD_Q1 NPN(IS=7.049f BF=677 BR=2.359 VAF=100)
+R7 0 Net-_Q2-E_ 10k
+R5 0 Net-_C2-Pad1_ 100k
+C2 Net-_C2-Pad1_ 0 10u
+R3 Net-_C7-Pad1_ Net-_Q1-B_ 1.5k
+L1 Net-_C2-Pad1_ Net-_L1-Pad2_ 0.5
+RL Net-_C7-Pad1_ Net-_L1-Pad2_ 60
+C7 Net-_C7-Pad1_ Net-_Q2-E_ 0.01u
+R2 Net-_Q1-C_ /Vcc_9 22k
+R4 Net-_C2-Pad1_ Net-_Q1-C_ 470k
+Vcc /Vcc_9 0 DC 9 
+C1 Net-_C1-Pad1_ /IN 0.01u
+R1 Net-_Q1-B_ Net-_C1-Pad1_ 100k
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+Q1 Net-_Q1-C_ Net-_Q1-B_ 0 QMOD_Q1
+Q2 /Vcc_9 Net-_Q2-B_ Net-_Q2-E_ QMOD_Q2
+R10 0 Net-_R10-Pad2_ 1k
+R6 Net-_Q2-B_ Net-_Q1-C_ 470k
+C3 Net-_C3-Pad1_ Net-_Q2-B_ 0.22u
+C4 Net-_C4-Pad1_ Net-_Q1-C_ 0.22u
+ARV1 Net-_R10-Pad2_ Net-_C3-Pad1_ Net-_C4-Pad1_ __RV1
+R8 /OUT Net-_C4-Pad1_ 100k
+R_LOAD /OUT 0 1Meg
+R9 0 /OUT 100k
+.end

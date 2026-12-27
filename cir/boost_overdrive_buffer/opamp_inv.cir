@@ -1,0 +1,12 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.options rshunt=1e12
+.ac dec 20 20 20k
+R2 0 Net-_X1--_ 100
+R_LOAD /OUT 0 1Meg
+R1 Net-_X1--_ /OUT 100
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+Vcc /Vcc_9 0 DC 9 
+X1 /IN Net-_X1--_ /Vcc_9 /Vdd_NEG9 /OUT HELION_OPAMP POLE=20 GAIN=100k
+Vdd /Vdd_NEG9 0 DC -9 
+.end

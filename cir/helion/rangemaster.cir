@@ -1,0 +1,44 @@
+* rangemaster.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/rangemaster.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/rangemaster.ctrl.
+.title KiCad schematic
+.model OC44 PNP(IS=2e-6 BF=120 BR=4 VAF=60 IKF=0.05 ISE=5e-7 NE=1.8 RB=50 RC=1 RE=0.5 CJE=30p CJC=10p TF=0.5n TR=20n)
+.param vol=1.0
+Vee vee 0 dc -9
+R1 bs vee 470k
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+Llut vlut bs 1Meg
+Rload nout 0 1Meg
+Rv_a col out {1 + (1-vol)*10k}
+Vlut vlut 0 dc -1.14
+C1 in bs 5n
+Q1 col bs em OC44
+R3 em 0 3.9k
+R2 bs 0 68k
+C2 out nout 10n
+Rv_b out vee {1 + vol*10k}
+C3 em 0 47u
+
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam vol=1.0
+  reset
+  dc Vlut -1.64 -0.64 0.002
+  wrdata out/rangemaster_dc.txt v(col)
+
+  * AC Bode: Volume 0.3/0.6/1.0
+  foreach vv 0.3 0.6 1.0
+    alterparam vol=$vv
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/rangemaster_ac_v$vv mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Volume 1.0
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rangemaster_tran_v10.txt v(nout)
+.endc
+.end

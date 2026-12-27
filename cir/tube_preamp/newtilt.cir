@@ -1,0 +1,35 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.model __RV5 potentiometer( r=100k position=0.5 )
+.model __RV3 potentiometer( r=1Meg position=0.5 )
+.model __RV6 potentiometer( r=1Meg position=0.5 )
+.model __RV2 potentiometer( r=25k position=0.5 )
+.options rshunt=1e12
+.ac dec 20 20 20k
+R3 Net-_X1-K_ 0 1.5k
+X1 Net-_V1-+_ Net-_X1-G_ Net-_X1-K_ TRIODE_12AX7
+R2 Net-_X1-G_ /IN 68k
+R5 0 /IN 1Meg
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+C7 0 Net-_C7-Pad2_ 0.01u
+C3 Net-_V1--_ Net-_C3-Pad2_ 22n
+ARV5 Net-_C7-Pad2_ Net-_RV3-Pad1_ Net-_C8-Pad2_ __RV5
+C8 Net-_C3-Pad2_ Net-_C8-Pad2_ 0.012u
+R11 Net-_C3-Pad2_ Net-_C7-Pad2_ 39k
+R10 Net-_C8-Pad2_ Net-_R10-Pad2_ 5.6k
+ARV3 Net-_RV3-Pad1_ Net-_R13-Pad1_ 0 __RV3
+R7 Net-_X2-K_ 0 820
+R13 Net-_R13-Pad1_ Net-_X2-G_ 100k
+X2 Net-_V2-+_ Net-_X2-G_ Net-_X2-K_ TRIODE_12AX7
+C6 Net-_V2--_ Net-_C6-Pad2_ 100n
+V2 Net-_V2-+_ Net-_V2--_ DC 0 
+R_LOAD /OUT 0 1Meg
+R12 Net-_X2-G_ Net-_C6-Pad2_ 1Meg
+ARV6 0 /OUT Net-_C6-Pad2_ __RV6
+R4 /Vcc1_150 Net-_V1-+_ 100k
+Vcc1 /Vcc1_150 0 DC 150 
+Vcc2 /Vcc2_250 0 DC 250 
+V1 Net-_V1-+_ Net-_V1--_ DC 0 
+R8 /Vcc2_250 Net-_V2-+_ 100k
+ARV2 Net-_R10-Pad2_ 0 0 __RV2
+.end

@@ -1,0 +1,51 @@
+.control
+  * --- DC 复合曲线（P 点注入, 健全性检查） ---
+  foreach d 0.1 0.5 1.0
+    alterparam g=$d
+    reset
+    dc Vlut -2 2 0.005
+    wrdata out/klon_dc_g$d v(out1b)
+  end
+
+  * --- AC Bode: gain 低/高 × tone 暗/亮（静态展开） ---
+  alterparam g=0.1
+  alterparam t=0.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g0.1_t0.0 mg ph
+
+  alterparam t=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g0.1_t1.0 mg ph
+
+  alterparam g=1.0
+  alterparam t=0.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g1.0_t0.0 mg ph
+
+  alterparam t=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g1.0_t1.0 mg ph
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.5V 峰值, Gain=0.8, Tone=0.5 ---
+  alterparam g=0.8
+  alterparam t=0.5
+  reset
+  tran 20.8333u 0.2 0 2u
+  wrdata out/klon_tran_g08.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vge -2 2 0.005
+  wrdata out/lut_ge_soft.txt v(nge)
+.endc

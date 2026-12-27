@@ -1,0 +1,164 @@
+* phase_inverter.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/phase_inverter.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/phase_inverter.ctrl.
+.title KiCad schematic
+.subckt koren12ax7 a g k
+.param mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 rgi=2k
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(a,k),0)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/sqrt(kvb + max(v(a,k),0)**2)))) )**ex
++  * 2/kg1
+Cgk g k 1.6p
+Cgp g a 1.7p
+Cpk a k 0.4p
+.ends
+.subckt koren12at7 a g k
+.param mu=60 ex=1.4 kg1=1100 kp=600 kvb=300 rgi=2k
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(a,k),0)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/sqrt(kvb + max(v(a,k),0)**2)))) )**ex
++  * 2/kg1
+Cgk g k 1.6p
+Cgp g a 1.7p
+Cpk a k 0.4p
+.ends
+* Tail returns include the DC shunt below each feedback node.
+* Hold grid DC at the quiescent tail while sweeping the AC-coupled inputs.
+Vrefj refj 0 0
+Vrefm refm 0 0
+Vreff reff 0 0
+Vrefv refv 0 0
+X2m a2m ng2m nkm koren12ax7
+Rgl2m ng2m ntm 1meg
+Rtm ntm 0 14.7k
+Bg2m g2m ntm V = -0.5*v(vdm) + v(vcmm) + ((v(refm)>0) ? v(refm)-v(ntm) : 0)
+Rg2m g2m ng2m 1.5k
+Ra2m bpm a2m 90k
+Rkbm nkm ntm 470
+Rg1m g1m ng1m 1.5k
+X1m a1m ng1m nkm koren12ax7
+Rgl1m ng1m ntm 1meg
+Ra1m bpm a1m 82k
+Bg1m g1m ntm V = 0.5*v(vdm) + v(vcmm) + ((v(refm)>0) ? v(refm)-v(ntm) : 0)
+Rtj ntj 0 14.7k
+Rgl1j ng1j ntj 1meg
+Rgl2j ng2j ntj 1meg
+Ra1j bpj a1j 82k
+X1j a1j ng1j nkj koren12ax7
+Rg1j g1j ng1j 1.5k
+Bg1j g1j ntj V = 0.5*v(vdj) + v(vcmj) + ((v(refj)>0) ? v(refj)-v(ntj) : 0)
+Bg2j g2j ntj V = -0.5*v(vdj) + v(vcmj) + ((v(refj)>0) ? v(refj)-v(ntj) : 0)
+Rkbj nkj ntj 470
+X2j a2j ng2j nkj koren12ax7
+Ra2j bpj a2j 100k
+Rg2j g2j ng2j 1.5k
+Vcmj vcmj 0 dc 0
+Vcmf vcmf 0 dc 0
+Vbf bpf 0 dc 450
+Vcmm vcmm 0 dc 0
+Vdm vdm 0 dc 0
+Vdv vdv 0 dc 0
+Vdj vdj 0 dc 0
+Vdf vdf 0 dc 0
+Vcmv vcmv 0 dc 0
+Vbm bpm 0 dc 415
+Vbv bpv 0 dc 320
+Vbj bpj 0 dc 400
+Rgl2f ng2f ntf 1meg
+X2f a2f ng2f nkf koren12at7
+Rtf ntf 0 22.1k
+Rkbf nkf ntf 470
+Rg2f g2f ng2f 1.5k
+Bg2f g2f ntf V = -0.5*v(vdf) + v(vcmf) + ((v(reff)>0) ? v(reff)-v(ntf) : 0)
+Ra2f bpf a2f 100k
+Rgl1f ng1f ntf 1meg
+X1f a1f ng1f nkf koren12at7
+Bg1f g1f ntf V = 0.5*v(vdf) + v(vcmf) + ((v(reff)>0) ? v(reff)-v(ntf) : 0)
+Ra1f bpf a1f 82k
+Rg1f g1f ng1f 1.5k
+Rgl2v ng2v ntv 1meg
+X2v a2v ng2v nkv koren12ax7
+Bg2v g2v ntv V = -0.5*v(vdv) + v(vcmv) + ((v(refv)>0) ? v(refv)-v(ntv) : 0)
+Rtv ntv 0 47k
+X1v a1v ng1v nkv koren12ax7
+Ra1v bpv a1v 100k
+Bg1v g1v ntv V = 0.5*v(vdv) + v(vcmv) + ((v(refv)>0) ? v(refv)-v(ntv) : 0)
+Ra2v bpv a2v 100k
+Rg1v g1v ng1v 1.5k
+Rgl1v ng1v ntv 1meg
+Rkbv nkv ntv 1.2k
+Rg2v g2v ng2v 1.5k
+
+.control
+  op
+  alter Vrefj = $&v(ntj)
+  alter Vreff = $&v(ntf)
+  alter Vrefv = $&v(ntv)
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmj dc $vc
+    alter Vcmm dc $vc
+    alter Vcmf dc $vc
+    alter Vcmv dc $vc
+
+    dc Vdj -20 20 0.1
+    let vdiffj = v(a1j) - v(a2j)
+    wrdata out/pi_ltp_jcm_$vc vdiffj v(ntj)
+
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_$vc vdiffm v(ntm)
+
+    dc Vdf -20 20 0.1
+    let vdifff = v(a1f) - v(a2f)
+    wrdata out/pi_ltp_fender_$vc vdifff v(ntf)
+
+    dc Vdv -20 20 0.1
+    let vdiffv = v(a1v) - v(a2v)
+    wrdata out/pi_ltp_vox_$vc vdiffv v(ntv)
+  end
+
+  * =====================================================================
+  * RF-1F PI shares supply C with V3.
+  * 415 V: Spongy 351.85 V, Tube 387.93 V, Tube Spongy 324.78 V.
+  * 共模/差模扫描轴与偏置网络不变，仅按供电电压重算 LTP 工作点。
+  * =====================================================================
+  alter Vbm 351.8478
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_spongy_$vc vdiffm v(ntm)
+  end
+
+  alter Vbm 387.9348
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_tube_$vc vdiffm v(ntm)
+  end
+
+  alter Vbm 324.7826
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_tube_spongy_$vc vdiffm v(ntm)
+  end
+.endc
+.end

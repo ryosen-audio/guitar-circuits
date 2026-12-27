@@ -1,0 +1,151 @@
+* Helion Whitebox KiCad / ngspice-47 SPICE Library
+* =====================================================================
+* Pure standard-model SPICE library for KiCad 10 schematics & ngspice-47.
+* Tube models use the Koren (1996) triode / pentode equations.
+* =====================================================================
+
+* --- Generic Ideal / Behavioral Opamp (matches KiCad Simulation_SPICE:OPAMP) ---
+.subckt HELION_OPAMP in+ in- vcc vee out params: POLE=20 GAIN=100k VOFF=0 ROUT=10
+  Voff in+ inoff dc {VOFF}
+  G10 0 int inoff in- 100u
+  R1 int 0 {GAIN/100u}
+  C1 int 0 {1/(6.2831853*(GAIN/100u)*POLE)}
+  Eout 2 0 int 0 1
+  Rout 2 out {ROUT}
+  Elow lee 0 vee 0 1
+  Ehigh lcc 0 vcc 0 1
+  Dlow lee int Dlimit
+  Dhigh int lcc Dlimit
+  .model Dlimit D(N=0.01)
+.ends HELION_OPAMP
+
+* --- Koren Triode Base Subcircuit ---
+.subckt HELION_TRIODE a g k params: MU=100 EX=1.4 KG1=1060 KP=600 KVB=300 RGI=2k CGP=1.7p CGK=1.6p CPK=0.4p
+  Bg1 g k I = (v(g,k) > 0) ? v(g,k)/RGI : 0
+  Bp a k I = uramp((max(v(a,k),0)/KP)*log(1+exp(KP*(1/MU + v(g,k)/sqrt(KVB + max(v(a,k),0)**2)))))**EX * 2/KG1
+  Cgk g k {CGK}
+  Cgp g a {CGP}
+  Cpk a k {CPK}
+  Rleak_ak a k 1G
+  Rleak_gk g k 1G
+.ends HELION_TRIODE
+
+.subckt TRIODE_12AX7 a g k
+  X1 a g k HELION_TRIODE MU=100.0 EX=1.4 KG1=1060.0 KP=600.0 KVB=300.0 RGI=2k CGP=1.7p CGK=1.6p CPK=0.4p
+.ends TRIODE_12AX7
+
+.subckt TRIODE_12AX7A a g k
+  X1 a g k HELION_TRIODE MU=100.3 EX=1.5 KG1=1651.8 KP=1795.7 KVB=524.4 RGI=2k CGP=1.7p CGK=1.6p CPK=0.4p
+.ends TRIODE_12AX7A
+
+.subckt TRIODE_12AU7 a g k
+  X1 a g k HELION_TRIODE MU=21.5 EX=1.3 KG1=1180.0 KP=84.0 KVB=300.0 RGI=2k CGP=1.5p CGK=1.6p CPK=0.4p
+.ends TRIODE_12AU7
+
+.subckt TRIODE_12AU7A a g k
+  X1 a g k HELION_TRIODE MU=19.41 EX=1.226 KG1=1233.8 KP=104.87 KVB=300.0 RGI=2k CGP=1.5p CGK=1.6p CPK=0.4p
+.ends TRIODE_12AU7A
+
+.subckt TRIODE_12AT7 a g k
+  X1 a g k HELION_TRIODE MU=60.0 EX=1.35 KG1=460.0 KP=300.0 KVB=300.0 RGI=2k CGP=1.5p CGK=2.2p CPK=0.4p
+.ends TRIODE_12AT7
+
+.subckt TRIODE_12AY7 a g k
+  X1 a g k HELION_TRIODE MU=44.16 EX=1.11 KG1=1192.4 KP=409.96 KVB=300.0 RGI=2k CGP=1.5p CGK=2.0p CPK=0.4p
+.ends TRIODE_12AY7
+
+.subckt TRIODE_JJECC83S a g k
+  X1 a g k HELION_TRIODE MU=98.3 EX=1.45 KG1=1722.8 KP=749.4 KVB=131.2 RGI=2k CGP=1.7p CGK=1.6p CPK=0.4p
+.ends TRIODE_JJECC83S
+
+.subckt TRIODE_7025 a g k
+  X1 a g k HELION_TRIODE MU=102.5 EX=1.41 KG1=1598.8 KP=813.8 KVB=44.9 RGI=2k CGP=1.7p CGK=1.6p CPK=0.4p
+.ends TRIODE_7025
+
+* --- Koren Pentode Base Subcircuit (G3 pin included for schematic compatibility) ---
+.subckt HELION_PENTODE a g2 g1 g3 k params: MU=12.02 EX=1.169 KG1=353.9 KG2=4500 KP=61.11 KVB=29.9 RGI=1k CGP=1p CGK=15p CPK=8p
+  Bg1 g1 k I = (v(g1,k) > 0) ? v(g1,k)/RGI : 0
+  Bp a k I = uramp((max(v(g2,k),1)/KP)*log(1+exp(KP*(1/MU + v(g1,k)/max(v(g2,k),1)))))**EX * (2/KG1) * atan(max(v(a,k),0)/KVB)
+  Bg2 g2 k I = uramp(max(v(g2,k)/MU + v(g1,k), 0))**EX / KG2
+  Rg3 g3 k 100k
+  Cgk g1 k {CGK}
+  Cgp g1 a {CGP}
+  Cpk a k {CPK}
+  Rleak_ak a k 1G
+.ends HELION_PENTODE
+
+.subckt PENTODE_EL34 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=12.02 EX=1.169 KG1=353.9 KG2=4500 KP=61.11 KVB=29.9 RGI=1k CGP=1.0p CGK=15p CPK=8p
+.ends PENTODE_EL34
+
+.subckt PENTODE_EL84 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=21.3 EX=1.24 KG1=401.7 KG2=4500 KP=111.1 KVB=17.9 RGI=1k CGP=0.6p CGK=10p CPK=5.1p
+.ends PENTODE_EL84
+
+.subckt PENTODE_6L6 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=8.7 EX=1.35 KG1=1460.0 KG2=4500 KP=48.0 KVB=12.0 RGI=1k CGP=0.85p CGK=14p CPK=12p
+.ends PENTODE_6L6
+
+.subckt PENTODE_6L6CG a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=8.7 EX=1.35 KG1=1460.0 KG2=4500 KP=48.0 KVB=12.0 RGI=1k CGP=0.85p CGK=14p CPK=12p
+.ends PENTODE_6L6CG
+
+.subckt PENTODE_6V6 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=10.7 EX=1.31 KG1=1672.0 KG2=4500 KP=41.16 KVB=12.7 RGI=1k CGP=0.7p CGK=10p CPK=7p
+.ends PENTODE_6V6
+
+.subckt PENTODE_6V6GT a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=12.67 EX=1.198 KG1=915.0 KG2=4500 KP=38.07 KVB=30.2 RGI=1k CGP=0.7p CGK=10p CPK=7p
+.ends PENTODE_6V6GT
+
+.subckt PENTODE_EF86 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=34.9 EX=1.35 KG1=2648.1 KG2=4627 KP=222.06 KVB=4.7 RGI=2k CGP=0.05p CGK=4p CPK=5p
+.ends PENTODE_EF86
+
+.subckt PENTODE_6AU6 a g2 g1 g3 k
+  X1 a g2 g1 g3 k HELION_PENTODE MU=36.65 EX=1.376 KG1=1129.4 KG2=1059 KP=215.42 KVB=15.0 RGI=2k CGP=0.0035p CGK=5.5p CPK=5p
+.ends PENTODE_6AU6
+
+* --- Output Transformers (Coupled Inductors) ---
+.subckt OPT_PP p1 ct p2 s1 s2 params: L1=2.5 L2=2.5 LS=0.025 K=0.998
+  L1a p1 ct {L1}
+  L1b ct p2 {L2}
+  Lsec s1 s2 {LS}
+  K1 L1a L1b Lsec {K}
+  Rdc_s s1 s2 100k
+.ends OPT_PP
+
+.subckt OPT_SE p1 p2 s1 s2 params: LP=5.0 LS=0.05 K=0.998
+  Lpri p1 p2 {LP}
+  Lsec s1 s2 {LS}
+  K1 Lpri Lsec {K}
+  Rdc_s s1 s2 100k
+.ends OPT_SE
+
+* --- Standard Guitar Pedal Transistors & Diodes ---
+.model Q2N5088 NPN(IS=20.3f BF=1430 BR=4 VAF=100)
+.model Q2N5089 NPN(IS=5.911f BF=1434 BR=1.262 VAF=100)
+.model Q2N3904 NPN(IS=10f BF=300 BR=4 VAF=100)
+.model Q2N4401 NPN(IS=9.09f BF=300 BR=4 VAF=100)
+.model QBD139  NPN(IS=239.85f BF=244.9 BR=78.11)
+.model QBC108  NPN(IS=18f BF=400 BR=35.5)
+.model QBC546B NPN(IS=23.9f BF=294.3 BR=7.946)
+.model QMPSA18 NPN(IS=20.3f BF=1430 BR=4)
+.model QAC128  PNP(IS=5u BF=90 BR=5)
+.model QNPN    NPN(IS=18f BF=300 BR=4)
+.model QPNP    PNP(IS=5u BF=90 BR=5)
+
+.model D1N4148 D(IS=2.52n N=1.752 RS=0.568 CJO=4p)
+.model D1N914  D(IS=2.52n N=1.752 RS=0.568 CJO=4p)
+.model D1N34A  D(IS=2.6u N=1.6 RS=2)
+.model D1N4001 D(IS=29.5n N=1.984 RS=0.1)
+.model D_CLIP  D(IS=10p N=1.1605 RS=0.5 CJO=4p)
+.model D_CLIP2 D(IS=10f N=1.1605 RS=0.5 CJO=4p)
+
+* Anti-parallel clipping diode pair (Guitarix DIODE2)
+.subckt HELION_D2 1 2 params: IS=10p N=1.1605
+D1 1 2 D_AP
+D2 2 1 D_AP
+.model D_AP D(IS={IS} N={N} RS=0.5 CJO=4p)
+.ends HELION_D2
+

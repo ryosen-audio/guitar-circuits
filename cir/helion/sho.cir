@@ -1,0 +1,45 @@
+* sho.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/sho.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/sho.ctrl.
+.title KiCad schematic
+.model BS170 NMOS(VTO=2.0 KP=0.005 LAMBDA=0.02 RD=25 RS=10 CBD=10p CBS=20p CGSO=5p CGDO=5p)
+.param g=1.0
+.param lvl=1.0
+Vcc vcc 0 dc 9
+R1 vcc gate 1Meg
+C1 in gate 100n
+R3 vcc drain 5.1k
+Vlut vlut 0 dc 4.5
+Rg src 0 {1k + (1-g)*4k}
+R2 gate 0 1Meg
+Llut vlut gate 1Meg
+M1 drain gate src 0 BS170
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+Rv_b nout 0 {1 + lvl*50k}
+Rload nout 0 1Meg
+Rv_a nc2_out nout {1 + (1-lvl)*50k}
+C2 drain nc2_out 10u
+
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam g=0.5
+  reset
+  dc Vlut 2.5 6.5 0.004
+  wrdata out/sho_dc.txt v(drain)
+
+  * AC Bode: Gain 0/0.5/1.0
+  foreach gg 0.0 0.5 1.0
+    alterparam g=$gg
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/sho_ac_g$gg mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Gain 1.0
+  alterparam g=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/sho_tran_g10.txt v(nout)
+.endc
+.end

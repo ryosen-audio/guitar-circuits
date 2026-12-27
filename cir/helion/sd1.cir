@@ -1,0 +1,119 @@
+* sd1.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/sd1.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/sd1.ctrl.
+.title KiCad schematic
+.param drv=0.5 tone=0.5 lvl=1
+.param tnorm={2*tone-1}
+.param wpos={0.5+0.2*tnorm+0.3*tnorm*tnorm*tnorm}
+.subckt POT lo w hi params: r=10k f=0.5
+Rlo lo w {max(1m,r*f)}
+Rhi w hi {max(1m,r*(1-f))}
+.ends POT
+.model Dsi D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model Nbuf NPN(IS=1e-14 BF=280 BR=5 RB=80 CJE=25p CJC=8p TF=0.6n)
+.model Jsw NJF(VTO=-1.2 BETA=1.2m LAMBDA=2m RD=10 RS=10 CGD=2p CGS=4p)
+.subckt DUAL4558 outa ma pa neg pb mb outb pos
+Xa pa ma outa pos neg AMP4558
+Xb pb mb outb pos neg AMP4558
+.ends DUAL4558
+.subckt AMP4558 p m out pos neg
+G1 neg pole p m 100u
+R1 pole neg 1G
+C1 pole neg 7.958p
+B1 out neg V=0.5*V(pos,neg)+3.5*tanh(V(pole,neg)/3.5)
+.ends AMP4558
+D8 gate2 Net-_D8-K_ Dsi
+C19 Net-_D8-K_ 0 47n
+V3 wet_ctl 0 dc 6
+C18 Net-_D7-K_ 0 47n
+R28 wet_ctl Net-_D7-K_ 1Meg
+D7 gate1 Net-_D7-K_ Dsi
+R13 vref Net-_Q2-D_ 1Meg
+C9 nbuf Net-_Q2-D_ 47n
+JQ2 Net-_Q2-D_ gate2 Net-_Q2-S_ Jsw
+R29 Net-_D8-K_ dry_ctl 1Meg
+V4 dry_ctl 0 dc 0.1
+R14 Net-_Q2-S_ nsw 22k
+C8 nsw nb2 47n
+C4 nt vref 18n
+XU1 a2 nm nt 0 nip ninv a1 vcc9 DUAL4558
+R7 a1 nt 10k
+D6 a1 ndm Dsi
+XVR1 nrf a1 a1 POT r=1Meg f={drv}
+R8 Net-_C5-Pad2_ 0 470
+R5 ninv nrf 33k
+XVR3 nt nwip nm POT r=20k f={wpos}
+C5 nwip Net-_C5-Pad2_ 27n
+R9 nm a2 10k
+C6 nm a2 10n
+Vin in 0 dc -0.1 ac 1 pulse(-0.1 0.1 0.5m 1u 1u 2.499m 5m)
+C2 nbuf nip 18n
+R4 nip vref 100k
+R3 nbuf 0 10k
+R10 Net-_C7-Pad2_ nvol 4.7k
+XVR2 vref nlv nvol POT r=10k f={lvl}
+C7 a2 Net-_C7-Pad2_ 1u
+R15 Net-_Q6-E_ 0 10k
+R12 nb2 vref 1Meg
+Q6 vcc9 nb2 Net-_Q6-E_ Nbuf
+C11 vref 0 47u
+R19 vref 0 33k
+V1 vcc9 0 dc 9
+C17 vcc9 0 100u
+R18 vcc9 vref 33k
+R17 nout 0 100k
+C10 Net-_C10-Pad1_ nout 1u
+R16 Net-_Q6-E_ Net-_C10-Pad1_ 1k
+R2 nb vref 470k
+JQ1 nlv gate1 Net-_Q1-S_ Jsw
+R11 Net-_Q1-S_ nsw 22k
+Q5 vcc9 nb nbuf Nbuf
+R1 in Net-_C1-Pad1_ 10k
+C1 Net-_C1-Pad1_ nb 47n
+C3 vref Net-_C3-Pad2_ 47n
+R6 Net-_C3-Pad2_ ninv 4.7k
+D5 ndm ninv Dsi
+D4 ninv a1 Dsi
+
+* BOSS SD-1 Service Notes, 1981, pp. 1-2. ET5212-510A, effect on.
+* U1B pin 7 (a1) -> D6 -> D5 -> pin 6 (ninv). D4 conducts from 6 to 7.
+* U1A pins 1/2 share R9 and C6. VR1 1MB, VR2 10kB, VR3 20kW.
+* W law approximates helion::circuits::detail::w_taper. Semiconductor models
+* are proxies. V3/V4 stand in for the footswitch latch in its active state.
+* Run with an out/ directory in the working directory.
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vref) v(a1) v(a2) v(gate1) v(gate2) v(nout)
+
+  * Small-signal response, Drive at noon and Level full.
+  foreach t 0 0.5 1
+    alterparam tone=$t
+    reset
+    ac dec 100 20 20k
+    let gain_db = db(v(nout))
+    let phase_deg = 180/PI*ph(v(nout))
+    wrdata out/sd1_ac_t$t gain_db phase_deg
+  end
+
+  * Service square wave, 200 Hz, 200 mVpp. Level full.
+  * Drive sweep at full Tone, then Tone sweep at full Drive.
+  foreach d 0 1
+    foreach t 1 0
+      if $d + $t > 0
+        alterparam drv=$d
+        alterparam tone=$t
+        reset
+        tran 2u 120m 100m 2u
+        let vfb = v(a1)-v(ninv)
+        echo Drive $d Tone $t
+        meas tran fb_high max vfb
+        meas tran fb_low min vfb
+        meas tran out_pp pp v(nout)
+        wrdata out/sd1_square_d{$d}_t{$t} v(in) vfb v(a1) v(a2) v(nout)
+      end
+    end
+  end
+.endc
+.end

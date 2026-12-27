@@ -1,0 +1,37 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vee9) v(a1) v(a2) v(a3) v(a4) v(nout)
+
+  * --- AC Bode: Tone 三档 (Gain=0.5, Mode=1, Level=1.0) ---
+  foreach t 0.0 0.5 1.0
+    alterparam tone=$t
+    alterparam gain=0.5
+    alterparam mode=1
+    alterparam lvl=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/plumes_ac_t{$t} mg ph
+  end
+
+  * --- 稳态瞬态对比 (0.5s 预热至非对称耦合稳态): MODE 1 / 2 / 3, Gain=0.5 ---
+  foreach m 1 2 3
+    alterparam mode=$m
+    alterparam gain=0.5
+    alterparam tone=0.5
+    alterparam lvl=1.0
+    reset
+    tran 20.8333u 2.02 2.00 20.8333u
+    let vfb = v(a2) - v(ninv2)
+    meas tran fb_max max vfb
+    meas tran fb_min min vfb
+    meas tran oa2_max max v(oa2)
+    meas tran out_pp pp v(nout)
+    meas tran out_avg avg v(nout)
+    wrdata out/plumes_tran_m{$m}.txt v(nout) vfb
+  end
+.endc

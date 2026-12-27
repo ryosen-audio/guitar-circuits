@@ -1,0 +1,51 @@
+* poweramp_6l6_mesa_nfb.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/poweramp_6l6_mesa_nfb.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/poweramp_6l6_mesa_nfb.ctrl.
+.title KiCad schematic
+.subckt koren_6l6gc_mesa_nfb a g2 g k
+.param mu=9.88 ex=1.442 kg1=1686.6 kg2=4500 kp=30.98 kvb=19.4 rgi=1000
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(g2,k),1)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/max(v(g2,k),1)))) )**ex
++  * (2/kg1) * atan(max(v(a,k),0)/kvb)
+Bg2 g2 k I = uramp(max(v(g2,k)/mu + v(g,k),0))**ex / kg2
+.ends
+K1 L1a L1b Lsec 0.99925
+.param bias=-51
+.param api=25.0
+.param beta={4700/(23500+4700)}
+* Two matched parallel valves: 1.5k per control grid = 750 ohm per arm.
+L1a pa1 bplus 2.25483
+Rsg1 sg0 g2a1 1k
+Vs1 pa1 a1 0 dc 0
+Rsg1b sg0 g2a1b 1k
+Xt1b a1 g2a1b g1 0 koren_6l6gc_mesa_nfb
+Xt1 a1 g2a1 g1 0 koren_6l6gc_mesa_nfb
+Bg1 ng1 0 V = {bias} + V(vpi)
+Rg1 ng1 g1 750
+Xt2b a2 g2a2b g2 0 koren_6l6gc_mesa_nfb
+Rg2 ng2 g2 750
+Bg2v ng2 0 V = {2*bias} - V(ng1)
+L1b bplus pa2 2.25483
+Vs2 pa2 a2 0 dc 0
+Rsg2b sg0 g2a2b 1k
+Rsg2 sg0 g2a2 1k
+Xt2 a2 g2a2 g2 0 koren_6l6gc_mesa_nfb
+Vsg sg0 0 dc 454
+Vb bplus 0 dc 460
+Epi vpi 0 nin fb {api}
+Efb fb 0 nsec 0 {-beta}
+Vin nin 0 dc 0 ac 1
+Rload nsec 0 8
+Lsec nsec 0 0.0424413
+
+.control
+  ac dec 200 1 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_nfb_ac.txt mg ph
+
+  reset
+  op
+  print v(ng1) v(ng2) i(Vs1) i(Vs2)
+.endc
+.end

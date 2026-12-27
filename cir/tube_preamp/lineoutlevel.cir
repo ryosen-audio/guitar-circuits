@@ -1,0 +1,18 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.model __RV1 potentiometer( r=1Meg position=0.5 )
+.options rshunt=1e12
+.ac dec 20 20 20k
+R3 Net-_X1-K_ 0 820
+R2 Net-_X1-G_ /IN 680k
+X1 Net-_V1-+_ Net-_X1-G_ Net-_X1-K_ TRIODE_12AU7
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+R1 /IN 0 220k
+C3 Net-_V1--_ Net-_C3-Pad2_ 100n
+ARV1 Net-_C3-Pad2_ /OUT 0 __RV1
+R7 Net-_X1-G_ Net-_C3-Pad2_ 1.2Meg
+R_LOAD /OUT 0 1Meg
+R4 /Vcc1_250 Net-_V1-+_ 100k
+Vcc1 /Vcc1_250 0 DC 250 
+V1 Net-_V1-+_ Net-_V1--_ DC 0 
+.end

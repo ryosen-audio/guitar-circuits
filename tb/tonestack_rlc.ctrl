@@ -1,0 +1,104 @@
+.control
+  * 7 组旋钮组合 (treble,bass,mid)：all05/t1/t0/b1/b0/m1/m0（静态展开）
+  * --- all05: (0.5, 0.5, 0.5) ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_all05 mgf mgm mgv mgb phf phm phv phb
+
+  * --- t1: treble=1 ---
+  alterparam tkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_t1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- t0: treble=0 ---
+  alterparam tkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_t0 mgf mgm mgv mgb phf phm phv phb
+
+  * --- b1: bass=1 ---
+  alterparam tkn=0.5
+  alterparam bkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_b1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- b0: bass=0 ---
+  alterparam bkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_b0 mgf mgm mgv mgb phf phm phv phb
+
+  * --- m1: mid=1 ---
+  alterparam bkn=0.5
+  alterparam mkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_m1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- m0: mid=0 ---
+  alterparam mkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_m0 mgf mgm mgv mgb phf phm phv phb
+.endc

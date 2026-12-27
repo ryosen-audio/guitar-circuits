@@ -1,0 +1,21 @@
+.control
+  * --- 工作点打印（自检） ---
+  op
+  print v(nb) v(nc1) v(nq1e) v(nm1) v(nq2b) v(nq2e)
+
+  * --- AC Bode: wpos 三档（谐振峰扫动） ---
+  foreach p 0.0 0.5 1.0
+    alterparam wpos=$p
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/wah_ac_p$p mg ph
+  end
+
+  * --- 瞬态: 1kHz 0.1V, wpos=0.5 ---
+  alterparam wpos=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/wah_tran_p05.txt v(nout)
+.endc

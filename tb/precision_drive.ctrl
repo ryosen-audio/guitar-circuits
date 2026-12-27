@@ -1,0 +1,47 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vc) v(vr) v(ne1) v(a1) v(a2) v(ne2) v(nout)
+
+  * --- AC Bode: Dwarven Hammer 8 档 Attack (顺时针 厚→紧 降序电容: 470n..33n) ---
+  foreach ca 470n 330n 220n 100n 82n 68n 47n 33n
+    alterparam c_atk=$ca
+    alterparam bright=0.5
+    alterparam drv=0.5
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/pdrive_ac_atk_{$ca} mg ph
+  end
+
+  * --- AC Bode: Bright 三档 (Attack=220n, Drive=0.5) ---
+  foreach br 0.0 0.5 1.0
+    alterparam c_atk=220n
+    alterparam bright=$br
+    alterparam drv=0.5
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/pdrive_ac_br_{$br} mg ph
+  end
+
+  * --- 稳态瞬态 (0.2s 预热): 1kHz 0.2V 峰值, Drive=0.7, Attack=220n, Bright=0.5 ---
+  alterparam c_atk=220n
+  alterparam drv=0.7
+  alterparam bright=0.5
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.22 0.20 20.8333u
+  let vfb = v(a1) - v(ninv1)
+  meas tran fb_max max vfb
+  meas tran fb_min min vfb
+  meas tran oa1_max max v(oa1)
+  meas tran out_pp pp v(nout)
+  wrdata out/pdrive_tran_d07.txt v(nout) vfb
+.endc

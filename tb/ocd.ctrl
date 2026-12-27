@@ -1,0 +1,63 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(va) v(vref) v(a1) v(nclip) v(a2) v(nout)
+
+  * --- AC Bode: v1.4 (ge=1, rvol=500k) HP vs LP x Tone 三档 ---
+  foreach h 0 1
+    foreach t 0.0 0.5 1.0
+      alterparam ge=1
+      alterparam rvol=500k
+      alterparam hp=$h
+      alterparam tone=$t
+      alterparam drv=0.5
+      alterparam lvl=1.0
+      reset
+      ac dec 100 20 20k
+      let mg = db(v(nout))
+      let ph = 180/PI*ph(v(nout))
+      wrdata out/ocd_ac_hp{$h}_t{$t} mg ph
+    end
+  end
+
+  * --- 稳态瞬态对比 (0.5s 预热至耦合电容稳态): v1.4 (ge=1, rvol=500k) ---
+  alterparam ge=1
+  alterparam rvol=500k
+  alterparam hp=1
+  alterparam drv=0.7
+  alterparam tone=0.5
+  alterparam lvl=1.0
+  reset
+  save all @m1[ibd] @m2[ibd]
+  tran 20.8333u 2.02 2.00 20.8333u
+  let vclip = v(nclip) - v(vref)
+  meas tran v14_clip_max max vclip
+  meas tran v14_clip_min min vclip
+  meas tran v14_oa1_max max v(oa1)
+  meas tran v14_out_pp pp v(nout)
+  meas tran v14_out_avg avg v(nout)
+  meas tran v14_m1_ibd max @m1[ibd]
+  meas tran v14_m2_ibd max @m2[ibd]
+  wrdata out/ocd_tran_v14.txt v(nout) vclip
+
+  * --- 稳态瞬态对比: v1.7 成对参数 (ge=0, rvol=100k) ---
+  alterparam ge=0
+  alterparam rvol=100k
+  alterparam hp=1
+  alterparam drv=0.7
+  alterparam tone=0.5
+  alterparam lvl=1.0
+  reset
+  save all @m1[ibd] @m2[ibd]
+  tran 20.8333u 2.02 2.00 20.8333u
+  let vclip = v(nclip) - v(vref)
+  meas tran v17_clip_max max vclip
+  meas tran v17_clip_min min vclip
+  meas tran v17_oa1_max max v(oa1)
+  meas tran v17_out_pp pp v(nout)
+  meas tran v17_m1_ibd max @m1[ibd]
+  meas tran v17_m2_ibd max @m2[ibd]
+  wrdata out/ocd_tran_v17.txt v(nout) vclip
+.endc

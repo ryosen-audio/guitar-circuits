@@ -1,0 +1,122 @@
+* klon_clip.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/klon_clip.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/klon_clip.ctrl.
+.title KiCad schematic
+.model D1N34A D(IS=1u RS=10 N=1.7 EG=0.67 XTI=2 CJO=0.5p M=0.3 BV=45 IBV=1m)
+.options method=gear maxstep=2u itl4=100
+.param g=0.8
+.param t=0.5
+.param lvl=1.0
+Vge vge 0 dc 0
+Rvol_a nvolp nout {1 + (1-lvl)*10k}
+R28 nout ng 100k
+Rvol_b nout ng {1 + lvl*10k}
+R25 nlvl nvolp 560
+Rge vge nge 1k
+Dge2 0 nge D1N34A
+Dge1 nge 0 D1N34A
+R17 nff2 nsum 27k
+Rgainbt nz1 nff2 {1 + g*100k}
+R8 nz1 0 1.5k
+R11 m1b nfb 15k
+R20 g2 nsum 392k
+C12 n18 nsum 27n
+C4 nbuf nz1 68n
+R5 nbuf nz1 5.1k
+C10 ndio2 npost 1u
+C13 g2 nsum 820p
+Dg2 0 ndio2 D1N34A
+Dg1 ndio2 0 D1N34A
+C7 m1b nfb 82n
+R13 ndio ndio2 1k
+R10 nfb npota 2k
+R19 nlp nsum 15k
+R9 nz2 0 1k
+R18 nff2 n18 12k
+Bg2 g2 0 V = -12.0*tanh(2e4*V(nsum)/12.0)
+R22 g2 m2b 100k
+R21 g2 nt3 1.8k
+C11 n15 npost 2.2n
+Rgainbb nff2 0 {1 + (1-g)*100k}
+R15 nff2 n15 22k
+C15 g3 nlvl 4.7u
+Rtone_a nt3 ntw {1 + (1-t)*10k}
+R24 m2b g3 100k
+C14 ntw m2b 3.9n
+Bg3 g3 0 V = -12.0*tanh(2e4*V(m2b)/12.0)
+Rtone_b ntw nt1 {1 + t*10k}
+R23 nt1 g3 4.7k
+Vee ng 0 dc -4.5
+Vcc9 vcc9 0 dc 4.5
+R2 nb 0 1Meg
+Vin in 0 dc 0 ac 1 sine(0 0.5 1000)
+C1 in nb 0.1u
+C9 out1b ndio 1u
+C16 nlp 0 1u
+C8 out1b m1b 390p
+R6 na np 10k
+R12 out1b m1b 422k
+R7 na nlp 1.5k
+C6 nz1 nz2 390n
+R16 npost nsum 47k
+Rgainab nwga npota {1 + (1-g)*100k}
+Bg1 out1b 0 V = 3.0*tanh(2e4*(V(np) - V(m1b))/3.0)
+Vwga nwga 0 dc 0
+Llut vlut np 1Meg
+Bbuf nbuf 0 V = (V(nb) - 0)
+C3 nbuf na 0.1u
+C5 na np 68n
+Rgainat np nwga {1 + g*100k}
+Vlut vlut 0 dc 0
+
+.control
+  * --- DC 复合曲线（P 点注入, 健全性检查） ---
+  foreach d 0.1 0.5 1.0
+    alterparam g=$d
+    reset
+    dc Vlut -2 2 0.005
+    wrdata out/klon_dc_g$d v(out1b)
+  end
+
+  * --- AC Bode: gain 低/高 × tone 暗/亮（静态展开） ---
+  alterparam g=0.1
+  alterparam t=0.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g0.1_t0.0 mg ph
+
+  alterparam t=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g0.1_t1.0 mg ph
+
+  alterparam g=1.0
+  alterparam t=0.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g1.0_t0.0 mg ph
+
+  alterparam t=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/klon_ac_g1.0_t1.0 mg ph
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.5V 峰值, Gain=0.8, Tone=0.5 ---
+  alterparam g=0.8
+  alterparam t=0.5
+  reset
+  tran 20.8333u 0.2 0 2u
+  wrdata out/klon_tran_g08.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vge -2 2 0.005
+  wrdata out/lut_ge_soft.txt v(nge)
+.endc
+.end

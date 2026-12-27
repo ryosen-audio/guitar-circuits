@@ -1,0 +1,33 @@
+.control
+  * --- DC 削波级曲线（拓扑健全性检查：DC 下 Z1→∞，曲线应近似 y=x） ---
+  foreach d 0.1 0.5 1.0
+    alterparam drv=$d
+    reset
+    dc Vlut -2 2 0.005
+    wrdata out/ts9_dc_d$d v(a1)
+  end
+
+  * --- AC Bode: Tone 三档（Drive=0.8, Level=1） ---
+  foreach t 0.0 0.5 1.0
+    alterparam tone=$t
+    alterparam drv=0.8
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ts9_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 基线源）: 1kHz, 0.3V 峰值, Drive=0.8 ---
+  alterparam drv=0.8
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/ts9_tran_d08.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vsi -2 2 0.005
+  wrdata out/lut_si_sym.txt v(nsi)
+  dc Vas -2 2 0.005
+  wrdata out/lut_si_asym.txt v(nas)
+.endc

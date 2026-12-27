@@ -1,0 +1,78 @@
+.control
+  * DC 级复合曲线（LUT 源，-op1 便于单调递增）
+  alterparam drv=0.5
+  reset
+  dc Vlut -2 2 0.005
+  let yinv = -v(op1)
+  wrdata out/rc_booster_dc.txt yinv
+
+  * AC Bode 组合
+  alterparam drv=0.1
+  alterparam bass=0.0
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b0_t5 mg ph
+
+  alterparam bass=0.5
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t5 mg ph
+
+  alterparam bass=1.0
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b10_t5 mg ph
+
+  alterparam bass=0.5
+  alterparam treb=0.0
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t0 mg ph
+
+  alterparam treb=1.0
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t10 mg ph
+
+  * AC 网格: Bass/Treble 0..1 五档，用于拟合 NAM 捕获的旋钮位置
+  alterparam drv=0.45
+  alterparam lvl=0.8
+  foreach bb 0.0 0.25 0.5 0.75 1.0
+    foreach tt 0.0 0.25 0.5 0.75 1.0
+      alterparam bass=$bb
+      alterparam treb=$tt
+      reset
+      ac dec 50 20 20k
+      let mg = db(v(nout))
+      let ph = 180/PI*ph(v(nout))
+      wrdata out/rc_booster_grid_b${bb}_t${tt} mg ph
+    end
+  end
+
+  * 瞬态: 1kHz 0.1V, drive 0.1（clean）/0.5
+  alterparam drv=0.1
+  alterparam bass=0.5
+  alterparam treb=0.5
+  alterparam lvl=0.8
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rc_booster_tran_d01.txt v(nout)
+
+  alterparam drv=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rc_booster_tran_d05.txt v(nout)
+.endc

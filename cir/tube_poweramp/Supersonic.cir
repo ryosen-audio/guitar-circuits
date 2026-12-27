@@ -1,0 +1,29 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.options rshunt=1e12
+.ac dec 20 20 20k
+R2 0 Net-_C5-Pad2_ 2.7k
+R6 0 Net-_X3-K_ 68k
+C1 Net-_X4-G1_ Net-_X3-K_ 0.05u
+X2 Net-_X2-A_ /IN Net-_X2-K_ TRIODE_12AU7
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+C5 Net-_X2-K_ Net-_C5-Pad2_ 50p
+R1 Net-_C5-Pad2_ Net-_X2-K_ 270
+XTrans Net-_X4-A_ /Vcc3_425 Net-_X5-A_ /OUT Net-_XTrans-S2_ OPT_PP L1=0.0081 L2=0.0081 LS=33u K=0.998
+R71 Net-_XTrans-S2_ 0 5k
+R_LOAD /OUT 0 1Meg
+R8 Net-_X4-G3_ 0 200
+X4 Net-_X4-A_ /Vcc2_360 Net-_X4-G1_ Net-_X4-G3_ Net-_X4-G3_ PENTODE_6L6
+C4 Net-_X4-G3_ 0 100u
+X5 Net-_X5-A_ /Vcc2_360 Net-_X5-G1_ Net-_X4-G3_ Net-_X4-G3_ PENTODE_6L6
+C3 Net-_X5-G1_ Net-_X3-A_ 0.05u
+R9 Net-_X4-G1_ 0 220k
+X3 Net-_X3-A_ Net-_X2-A_ Net-_X3-K_ TRIODE_12AU7
+R7 0 Net-_X5-G1_ 220k
+R3 Net-_X2-A_ /Vcc1_360 100k
+Vcc2 /Vcc2_360 0 DC 360 
+Vcc1 /Vcc1_360 0 DC 360 
+Vcc3 /Vcc3_425 0 DC 425 
+R5 Net-_X3-A_ /Vcc1_360 68k
+R4 /OUT Net-_C5-Pad2_ 10k
+.end

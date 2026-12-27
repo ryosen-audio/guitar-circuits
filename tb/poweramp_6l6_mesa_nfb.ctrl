@@ -1,0 +1,10 @@
+.control
+  ac dec 200 1 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_nfb_ac.txt mg ph
+
+  reset
+  op
+  print v(ng1) v(ng2) i(Vs1) i(Vs2)
+.endc

@@ -1,0 +1,34 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(va) v(vb) v(ng1) v(ns1) v(nd1q) v(nb2) v(ne2) v(nout)
+
+  * --- AC Bode: 全部 4 组 DIP 组合 x Gain 0/0.5/1.0 ---
+  * (br=1,bo=1 出厂默认; br=1,bo=0 Unity; br=0,bo=0 Vintage; br=0,bo=1 Dark+3dB)
+  foreach bo 0 1
+    foreach br 0 1
+      foreach gg 0.0 0.5 1.0
+        alterparam boost=$bo
+        alterparam bright=$br
+        alterparam gain=$gg
+        reset
+        ac dec 100 20 20k
+        let mg = db(v(nout))
+        let ph = 180/PI*ph(v(nout))
+        wrdata out/ep_ac_bo{$bo}_br{$br}_g{$gg} mg ph
+      end
+    end
+  end
+
+  * --- 稳态瞬态 (0.2s 预热): 1kHz 0.2V 峰值, 出厂默认 (Bright=1, Boost=1), Gain=1.0 ---
+  alterparam gain=1.0
+  alterparam bright=1
+  alterparam boost=1
+  reset
+  tran 20.8333u 2.02 2.00 20.8333u
+  meas tran out_pp pp v(nout)
+  meas tran out_avg avg v(nout)
+  wrdata out/ep_tran_g10.txt v(nout) v(nd1q)
+.endc

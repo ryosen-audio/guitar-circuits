@@ -1,0 +1,43 @@
+* micro_amp.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/micro_amp.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/micro_amp.ctrl.
+.title KiCad schematic
+.param g=0.8
+Rg nrg 0 {1 + (1-g)*500k}
+Bamp out 0 V = 3.1*tanh(1e5*(V(nb) - V(ninv))/3.1)
+C2 out ninv 50p
+R4 out ninv 56k
+R6 ninv nrg 2.7k
+R9 nc5_out nout 470
+C5 out nc5_out 15u
+R10 nout 0 10k
+C1 in nb 0.1u
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+Vlut vlut 0 dc 0
+R1 nb 0 22Meg
+R2 nb 0 10Meg
+Llut vlut nb 1Meg
+
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam g=0.8
+  reset
+  dc Vlut -2 2 0.01
+  wrdata out/micro_amp_dc.txt v(out)
+
+  * AC Bode: Gain 0/0.5/1
+  foreach gg 0.0 0.5 1.0
+    alterparam g=$gg
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/micro_amp_ac_g$gg mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Gain 0.8
+  alterparam g=0.8
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/micro_amp_tran_g08.txt v(nout)
+.endc
+.end

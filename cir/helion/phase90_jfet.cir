@@ -1,0 +1,60 @@
+* phase90_jfet.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/phase90_jfet.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/phase90_jfet.ctrl.
+.title KiCad schematic
+.model J2N5952 NJF(VTO=-1.8 BETA=0.003 LAMBDA=1m RD=10 RS=10 CGD=4p CGS=8p)
+.param ctl=-1.0
+R11 ns1 nm2 10k
+Ebuf nbuf 0 nbufp 0 1
+R1 nbuf nm1 10k
+Rf1 nm1 ns1 10k
+Vctl nctl 0 dc {ctl}
+J1 np1 nctl 0 J2N5952
+C1 nbuf np1 47n
+R6 np1 0 24k
+R17 ns3 nm4 10k
+C3 ns1 np2 47n
+R14 nbufp 0 470k
+J2 np2 nctl 0 J2N5952
+J3 np3 nctl 0 J2N5952
+J4 np4 nctl 0 J2N5952
+E1 ns1 0 np1 nm1 100k
+C5 nbin nbufp 0.01u
+Vin in 0 dc 0 ac 1 sine(0 0.3 1000)
+R3 in nbin 10k
+Vcc9 vcc9 0 dc 4.5
+Vee ng 0 dc -4.5
+Rf4 nm4 ns4 10k
+E4 ns4 0 np4 nm4 100k
+R23 np4 0 24k
+C9 ns3 np4 47n
+Rf3 nm3 ns3 10k
+R12 ns2 nm3 10k
+R26 np3 0 24k
+Rf2 nm2 ns2 10k
+R25 np2 0 24k
+C6 ns2 np3 47n
+E3 ns3 0 np3 nm3 100k
+E2 ns2 0 np2 nm2 100k
+
+.control
+  * --- 工作点打印（自检: 全节点 ≈ 0V） ---
+  op
+  print v(nbuf) v(np1) v(ns1) v(np4) v(ns4)
+
+  * --- AC Bode: Vctl 五档 ---
+  foreach c 0.0 -0.5 -1.0 -1.5 -2.0
+    alterparam ctl=$c
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(ns4))
+    let ph = 180/PI*ph(v(ns4))
+    wrdata out/phase90_ac_c$c mg ph
+  end
+
+  * --- 瞬态: 1kHz 0.3V, Vctl=-1 ---
+  alterparam ctl=-1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/phase90_tran_c-1 v(ns4)
+.endc
+.end

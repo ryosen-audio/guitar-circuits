@@ -1,0 +1,152 @@
+* tonestack_rlc.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/tonestack_rlc.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/tonestack_rlc.ctrl.
+.title KiCad schematic
+.subckt ts3 in out c1v=250p c2v=20n c3v=20n r1v=250k r2v=1meg r3v=25k r4v=45k
+C1 in a {c1v}
+Rta a out {1 + (1-tkn)*r1v}
+Rtb out b {1 + tkn*r1v}
+R4 in x {r4v}
+Rx x 0 100meg
+C2 x b {c2v}
+Rba b d {1 + bkn*r2v}
+Rma d e {1 + (1-mkn)*r3v}
+Rmb e 0 {1 + mkn*r3v}
+C3 x e {c3v}
+.ends
+.subckt tsvox in out c1v=50p c2v=22n c3v=22n r1v=1meg r2v=1meg r3v=10k r4v=100k
+C1 in a {c1v}
+Rta a out {1 + (1-tkn)*r1v}
+Rtb out b {1 + tkn*r1v}
+R4 in x {r4v}
+Rx x 0 100meg
+C2 x b {c2v}
+Rba b d {1 + bkn*r2v}
+Rlb d 0 {1 + (1-bkn)*r2v}
+R3 d 0 {r3v}
+C3 x d {c3v}
+.ends
+.subckt tsbf in out c1v=250p c2v=100n c3v=47n r1v=250k r2v=250k r3v=10k r4v=100k
+C1 in a {c1v}
+Rta a out {1 + (1-tkn)*r1v}
+Rtb out b {1 + tkn*r1v}
+R4 in x {r4v}
+Rx x 0 100meg
+C2 x b {c2v}
+Rba b d {1 + bkn*r2v}
+Rmb d 0 {1 + mkn*r3v}
+C3 x d {c3v}
+.ends
+.param tkn=0.5
+.param bkn=0.5
+.param mkn=0.5
+Xfender vin vf ts3 c1v=250p c2v=20n c3v=20n r1v=250k r2v=1meg r3v=25k r4v=45k
+Xbf vin vb tsbf c1v=250p c2v=100n c3v=47n r1v=250k r2v=250k r3v=10k r4v=100k
+Vin vin 0 dc 0 ac 1
+Xmar vin vm ts3 c1v=470p c2v=22n c3v=22n r1v=220k r2v=1meg r3v=22k r4v=33k
+Xvox vin vv tsvox c1v=50p c2v=22n c3v=22n r1v=1meg r2v=1meg r3v=10k r4v=100k
+
+.control
+  * 7 组旋钮组合 (treble,bass,mid)：all05/t1/t0/b1/b0/m1/m0（静态展开）
+  * --- all05: (0.5, 0.5, 0.5) ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_all05 mgf mgm mgv mgb phf phm phv phb
+
+  * --- t1: treble=1 ---
+  alterparam tkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_t1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- t0: treble=0 ---
+  alterparam tkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_t0 mgf mgm mgv mgb phf phm phv phb
+
+  * --- b1: bass=1 ---
+  alterparam tkn=0.5
+  alterparam bkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_b1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- b0: bass=0 ---
+  alterparam bkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_b0 mgf mgm mgv mgb phf phm phv phb
+
+  * --- m1: mid=1 ---
+  alterparam bkn=0.5
+  alterparam mkn=1.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_m1 mgf mgm mgv mgb phf phm phv phb
+
+  * --- m0: mid=0 ---
+  alterparam mkn=0.0
+  reset
+  ac dec 100 20 20k
+  let mgf = db(v(vf))
+  let mgm = db(v(vm))
+  let mgv = db(v(vv))
+  let mgb = db(v(vb))
+  let phf = 180/PI*ph(v(vf))
+  let phm = 180/PI*ph(v(vm))
+  let phv = 180/PI*ph(v(vv))
+  let phb = 180/PI*ph(v(vb))
+  wrdata out/ts_ac_m0 mgf mgm mgv mgb phf phm phv phb
+.endc
+.end

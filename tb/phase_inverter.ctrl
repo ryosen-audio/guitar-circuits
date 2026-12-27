@@ -1,0 +1,73 @@
+.control
+  op
+  alter Vrefj = $&v(ntj)
+  alter Vreff = $&v(ntf)
+  alter Vrefv = $&v(ntv)
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmj dc $vc
+    alter Vcmm dc $vc
+    alter Vcmf dc $vc
+    alter Vcmv dc $vc
+
+    dc Vdj -20 20 0.1
+    let vdiffj = v(a1j) - v(a2j)
+    wrdata out/pi_ltp_jcm_$vc vdiffj v(ntj)
+
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_$vc vdiffm v(ntm)
+
+    dc Vdf -20 20 0.1
+    let vdifff = v(a1f) - v(a2f)
+    wrdata out/pi_ltp_fender_$vc vdifff v(ntf)
+
+    dc Vdv -20 20 0.1
+    let vdiffv = v(a1v) - v(a2v)
+    wrdata out/pi_ltp_vox_$vc vdiffv v(ntv)
+  end
+
+  * =====================================================================
+  * RF-1F PI shares supply C with V3.
+  * 415 V: Spongy 351.85 V, Tube 387.93 V, Tube Spongy 324.78 V.
+  * 共模/差模扫描轴与偏置网络不变，仅按供电电压重算 LTP 工作点。
+  * =====================================================================
+  alter Vbm 351.8478
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_spongy_$vc vdiffm v(ntm)
+  end
+
+  alter Vbm 387.9348
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_tube_$vc vdiffm v(ntm)
+  end
+
+  alter Vbm 324.7826
+  alter Vcmm = 0
+  alter Vrefm = 0
+  op
+  alter Vrefm = $&v(ntm)
+  foreach vc -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+    alter Vcmm dc $vc
+    dc Vdm -20 20 0.1
+    let vdiffm = v(a1m) - v(a2m)
+    wrdata out/pi_ltp_mesa_tube_spongy_$vc vdiffm v(ntm)
+  end
+.endc

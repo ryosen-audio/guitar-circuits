@@ -1,0 +1,65 @@
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vref) v(nb2) v(nc2) v(a1b) v(a1a) v(nclip) v(nout)
+
+  * --- AC Bode: Tone 三档 (Dist=0.5, Level=1.0) ---
+  foreach t 0.0 0.5 1.0
+    alterparam dist=0.5
+    alterparam tone=$t
+    alterparam lvl=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ds1_ac_t$t mg ph
+  end
+
+  * --- 稳态 1kHz 正弦瞬态 (0.2s 预热), Dist=0.5 / 1.0 ---
+  foreach d 0.5 1.0
+    alterparam dist=$d
+    alterparam tone=0.5
+    alterparam lvl=1.0
+    reset
+    tran 20.8333u 0.22 0.20 20.8333u
+    let vclip = v(nclip) - v(vref)
+    meas tran clip_max max vclip
+    meas tran clip_min min vclip
+    meas tran oaa_max max v(oaa)
+    meas tran out_pp pp v(nout)
+    wrdata out/ds1_tran_d{$d}.txt v(nout) vclip
+  end
+
+  * --- BOSS DS-1 Service Notes p.6 三组官方 200Hz 100mVpp 方波回归 ---
+  * Case 1: Tone=1.0, Dist=0.0, Level=1.0 (~0.44 Vpp 尖脉冲)
+  alterparam tone=1.0
+  alterparam dist=0.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq1_pp pp v(nout)
+  wrdata out/ds1_square_t1_d0.txt v(in) v(nout)
+
+  * Case 2: Tone=0.0, Dist=0.0, Level=1.0 (~0.66 Vpp 缓变方波)
+  alterparam tone=0.0
+  alterparam dist=0.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq2_pp pp v(nout)
+  wrdata out/ds1_square_t0_d0.txt v(in) v(nout)
+
+  * Case 3: Tone=0.0, Dist=1.0, Level=1.0 (~0.76-0.80 Vpp 深度方波)
+  alterparam tone=0.0
+  alterparam dist=1.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq3_pp pp v(nout)
+  wrdata out/ds1_square_t0_d1.txt v(in) v(nout)
+.endc

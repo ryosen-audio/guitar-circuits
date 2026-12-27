@@ -1,0 +1,23 @@
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam vol=1.0
+  reset
+  dc Vlut -1.64 -0.64 0.002
+  wrdata out/rangemaster_dc.txt v(col)
+
+  * AC Bode: Volume 0.3/0.6/1.0
+  foreach vv 0.3 0.6 1.0
+    alterparam vol=$vv
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/rangemaster_ac_v$vv mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Volume 1.0
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rangemaster_tran_v10.txt v(nout)
+.endc

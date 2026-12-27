@@ -1,0 +1,45 @@
+* lpb1.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/lpb1.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/lpb1.ctrl.
+.title KiCad schematic
+.model N5088 NPN(IS=1e-14 BF=400 VAF=120 IKF=0.15 ISE=1e-15 NE=1.5 RB=60 RC=0.5 RE=0.3 CJE=25p CJC=8p TF=0.4n TR=10n)
+.param vol=1.0
+Vcc vcc 0 dc 9
+Rload nout 0 1Meg
+Vlut vlut 0 dc 0.7816
+Llut vlut nb 1Meg
+Q1 nc nb nem N5088
+Rv_b nout 0 {1 + vol*100k}
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+C1 in nb 0.1u
+R2 vcc nb 430k
+R1 vcc nc 10k
+R4 nem 0 390
+R3 nb 0 43k
+Rv_a nc2_out nout {1 + (1-vol)*100k}
+C2 nc nc2_out 0.1u
+
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam vol=1.0
+  reset
+  op
+  dc Vlut 0.2816 1.2816 0.002
+  wrdata out/lpb1_dc.txt v(nc)
+
+  * AC Bode: Volume 0.2/0.5/1.0
+  foreach vv 0.2 0.5 1.0
+    alterparam vol=$vv
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/lpb1_ac_v$vv mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Volume 1.0
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/lpb1_tran_v10.txt v(nout)
+.endc
+.end

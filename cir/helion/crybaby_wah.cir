@@ -1,0 +1,52 @@
+* crybaby_wah.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/crybaby_wah.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/crybaby_wah.ctrl.
+.title KiCad schematic
+.model MPSA18 NPN(IS=1e-13 BF=500 BR=4 RB=100 CJE=20p CJC=8p TF=0.6n)
+.param wpos=0.5
+C1 n_in nb 0.01u
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+R1 in n_in 68k
+Vee ng 0 dc -4.5
+Vcc9 vcc9 0 dc 4.5
+Q1 nc1 nb nq1e MPSA18
+Rvb nwip ng {1 + (1-wpos)*100k}
+L1 nm1 nlx 500m
+R7 nm1 nm2 33k
+R8 nm1 ng 100k
+C2 nm2 nq2e 0.01u
+C4 nwip nq2b 0.22u
+C3 nm1 ng 4.7u
+R10 nq2e ng 10k
+R9 nc2 vcc9 1k
+Rva nout nwip {1 + wpos*100k}
+Q2 nc2 nq2b nq2e MPSA18
+R3 nc1 vcc9 22k
+RL1 nlx nm2 25
+R6 nc1 nm1 470k
+R2 nb nm2 1.5k
+R4 nq1e ng 510
+C5 nc1 nout 0.22u
+R5 nc1 nq2b 470k
+
+.control
+  * --- 工作点打印（自检） ---
+  op
+  print v(nb) v(nc1) v(nq1e) v(nm1) v(nq2b) v(nq2e)
+
+  * --- AC Bode: wpos 三档（谐振峰扫动） ---
+  foreach p 0.0 0.5 1.0
+    alterparam wpos=$p
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/wah_ac_p$p mg ph
+  end
+
+  * --- 瞬态: 1kHz 0.1V, wpos=0.5 ---
+  alterparam wpos=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/wah_tran_p05.txt v(nout)
+.endc
+.end

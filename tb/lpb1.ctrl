@@ -1,0 +1,24 @@
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam vol=1.0
+  reset
+  op
+  dc Vlut 0.2816 1.2816 0.002
+  wrdata out/lpb1_dc.txt v(nc)
+
+  * AC Bode: Volume 0.2/0.5/1.0
+  foreach vv 0.2 0.5 1.0
+    alterparam vol=$vv
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/lpb1_ac_v$vv mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Volume 1.0
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/lpb1_tran_v10.txt v(nout)
+.endc

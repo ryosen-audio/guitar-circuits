@@ -1,0 +1,38 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.model __RV6 potentiometer( r=1Meg position=0.5 )
+.options rshunt=1e12
+.ac dec 20 20 20k
+V1 Net-_V1-+_ Net-_V1--_ DC 0 
+C3 Net-_V1--_ Net-_C3-Pad2_ 22n
+R5 Net-_C3-Pad2_ Net-_C4-Pad2_ 470k
+X3 /OUT Net-_X3-G_ Net-_X3-K_ TRIODE_12AX7
+R_LOAD /OUT 0 1Meg
+R10 Net-_X3-G_ 0 470k
+R11 Net-_X3-K_ 0 820
+R4 /Vcc1_385 Net-_V1-+_ 100k
+Vcc3 /Vcc3_385 0 DC 385 
+Vcc1 /Vcc1_385 0 DC 385 
+Cm1 Net-_X1-G_ Net-_V1-+_ 2p
+Vcc2 /Vcc2_385 0 DC 385 
+R7 Net-_X2-K_ 0 10k
+C6 Net-_V2--_ Net-_C6-Pad2_ 22n
+R9 Net-_X3-G_ Net-_C6-Pad2_ 470k
+V2 Net-_V2-+_ Net-_V2--_ DC 0 
+X1 Net-_V1-+_ Net-_X1-G_ Net-_X1-K_ TRIODE_12AX7
+C2 Net-_V1-+_ Net-_X1-K_ 100p
+R1 /IN 0 1Meg
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+R3 Net-_X1-K_ 0 2.7k
+C1 Net-_X1-K_ 0 680n
+R2 Net-_X1-G_ /IN 68k
+Cm2 Net-_X2-G_ Net-_V2-+_ 2p
+R8 /Vcc2_385 Net-_V2-+_ 100k
+X2 Net-_V2-+_ Net-_X2-G_ Net-_X2-K_ TRIODE_12AX7
+Cm3 Net-_X3-G_ /OUT 2p
+C7 Net-_C6-Pad2_ Net-_X3-G_ 470p
+R12 /Vcc3_385 /OUT 100k
+ARV6 Net-_C4-Pad2_ Net-_X2-G_ 0 __RV6
+C4 Net-_C3-Pad2_ Net-_C4-Pad2_ 470p
+C5 Net-_C4-Pad2_ Net-_X2-G_ 1n
+.end

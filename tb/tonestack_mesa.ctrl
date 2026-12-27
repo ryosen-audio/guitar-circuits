@@ -1,0 +1,81 @@
+.control
+  * --- all05 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_all05 mg ph
+
+  * --- m3 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.3
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m3 mg ph
+
+  * --- m5 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m5 mg ph
+
+  * --- m9 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.9
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m9 mg ph
+
+  * --- b0 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.0
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_b0 mg ph
+
+  * --- b1 ---
+  alterparam tkn=0.5
+  alterparam bkn=1.0
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_b1 mg ph
+
+  * --- t0 ---
+  alterparam tkn=0.0
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_t0 mg ph
+
+  * --- t1 ---
+  alterparam tkn=1.0
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_t1 mg ph
+.endc

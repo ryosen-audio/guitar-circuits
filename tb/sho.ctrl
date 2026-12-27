@@ -1,0 +1,23 @@
+.control
+  * DC 级复合曲线（LUT 源）
+  alterparam g=0.5
+  reset
+  dc Vlut 2.5 6.5 0.004
+  wrdata out/sho_dc.txt v(drain)
+
+  * AC Bode: Gain 0/0.5/1.0
+  foreach gg 0.0 0.5 1.0
+    alterparam g=$gg
+    reset
+    ac dec 60 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/sho_ac_g$gg mg ph
+  end
+
+  * 瞬态: 1kHz 0.1V, Gain 1.0
+  alterparam g=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/sho_tran_g10.txt v(nout)
+.endc

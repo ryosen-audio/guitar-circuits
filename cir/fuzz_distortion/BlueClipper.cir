@@ -1,0 +1,33 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.model __D1 D
++           is=10p
++           rs=0.5
++           n=1.1605
++           cjo=4p
+.model __D2 D
++           is=10p
++           rs=0.5
++           n=1.1605
++           cjo=4p
+.model __RV2 potentiometer( r=50k position=0.5 )
+.options rshunt=1e12
+.ac dec 20 20 20k
+R8 Net-_D1-K_ Net-_C3-Pad1_ 8.2k
+C3 Net-_C3-Pad1_ Net-_C3-Pad2_ 4.7u
+D1 0 Net-_D1-K_ __D1
+D2 Net-_D1-K_ 0 __D2
+ARV2 0 /OUT Net-_C5-Pad1_ __RV2
+R5 Net-_C5-Pad1_ Net-_D1-K_ 10k
+R_LOAD /OUT 0 1Meg
+C5 Net-_C5-Pad1_ 0 0.033u
+X1 Net-_X1-+_ Net-_X1--_ /Vcc_9 0 Net-_C3-Pad2_ HELION_OPAMP POLE=20 GAIN=100k
+C2 Net-_C2-Pad1_ 0 47u
+R4 Net-_C3-Pad2_ Net-_X1--_ 150k
+R3 Net-_C2-Pad1_ Net-_X1--_ 2.4k
+R2 0 Net-_X1-+_ 240k
+C1 Net-_X1-+_ /IN 0.047u
+R1 Net-_X1-+_ /Vcc_9 20k
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+Vcc /Vcc_9 0 DC 9 
+.end

@@ -1,0 +1,119 @@
+* precision_drive.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/precision_drive.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/precision_drive.ctrl.
+.title KiCad schematic
+.model DCLAMP D(IS=1e-12 N=1 RS=0.001)
+.model D1N5817 D(IS=31.7u N=1.05 RS=0.05 CJO=110p BV=20 IBV=1m)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model Q2N3904 NPN(IS=10f BF=300 BR=4 VAF=100 RB=50 CJE=15p CJC=5p TF=0.4n)
+.param drv=0.5
+.param bright=0.5
+.param vol=1.0
+.param c_atk=220n
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+Cpole2 oa2 0 5.305n
+Rpole2 oa2r oa2 1Meg
+R8 nr8 0 220
+Rload nout 0 1Meg
+R14 nout 0 10k
+Cpole1 oa1 0 5.305n
+D1 ninv1 a1 D1N4148
+Rbrt_b nbw ninv2 {1 + (1-bright)*5k}
+D2 a1 ninv1 D1N4148
+C3 a1 ninv1 47p
+R10 nr10 nvol 1k
+Rbrt_a nt nbw {1 + bright*5k}
+R13 ne2 nc20 100
+Bvcp vcp 0 V = V(vc) - 1.60
+Bpole1 oa1r 0 V = 0.5*V(vc) + 9019*tanh(1e5*(V(nip1)-V(ninv1))/9019)
+Bpole2 oa2r 0 V = 0.5*V(vc) + 9019*tanh(1e5*(V(nt)-V(ninv2))/9019)
+C16 nt 0 220n
+Bvcn vcn 0 V = 1.60
+C19 nvw nb2 100n
+Rpd in 0 1Meg
+C23 vr 0 47u
+R16 vr 0 10k
+R7 nt vr 10k
+R4 nip1 vr 10k
+R2 vr nb1 510k
+C2 ne1 nip1 1u
+C22 vc 0 100n
+R11 vr nb2 510k
+R12 ne2 0 10k
+R19 natk vr 1k
+Q2 vc nb2 ne2 Q2N3904
+R15 vc vr 10k
+Rvol_b nvw vr {1 + ((pow(10,2*vol)-1)/99)*100k}
+D0 vcc9 vc D1N5817
+R6 a1 nt 1k
+Catk ninv1 natk {c_atk}
+C9 ninv1 natk 120p
+R3 ne1 0 10k
+Q1 vc nb1 ne1 Q2N3904
+C21 vc 0 100u
+Vcc vcc9 0 dc 9
+C1 in nr1 27n
+R1 nr1 nb1 1k
+Vin in 0 dc 0 ac 1 sine(0 0.2 1000)
+Rvol_a nvol nvw {1 + (1-((pow(10,2*vol)-1)/99))*100k}
+R5x a1 ndrv 10k
+Dclp1a oa1 vcp DCLAMP
+C20 nc20 nout 10u
+C18 a2 nr10 1u
+Ebuf2 a2 0 oa2 0 1
+Dclp1b vcn oa1 DCLAMP
+Ebuf1 a1 0 oa1 0 1
+R9 a2 ninv2 3.9k
+C17 nbw nr8 220n
+Rpole1 oa1r oa1 1Meg
+Rdrv ndrv ninv1 {1 + ((pow(10,2*drv)-1)/99)*500k}
+Dclp2a oa2 vcp DCLAMP
+Dclp2b vcn oa2 DCLAMP
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vc) v(vr) v(ne1) v(a1) v(a2) v(ne2) v(nout)
+
+  * --- AC Bode: Dwarven Hammer 8 档 Attack (顺时针 厚→紧 降序电容: 470n..33n) ---
+  foreach ca 470n 330n 220n 100n 82n 68n 47n 33n
+    alterparam c_atk=$ca
+    alterparam bright=0.5
+    alterparam drv=0.5
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/pdrive_ac_atk_{$ca} mg ph
+  end
+
+  * --- AC Bode: Bright 三档 (Attack=220n, Drive=0.5) ---
+  foreach br 0.0 0.5 1.0
+    alterparam c_atk=220n
+    alterparam bright=$br
+    alterparam drv=0.5
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/pdrive_ac_br_{$br} mg ph
+  end
+
+  * --- 稳态瞬态 (0.2s 预热): 1kHz 0.2V 峰值, Drive=0.7, Attack=220n, Bright=0.5 ---
+  alterparam c_atk=220n
+  alterparam drv=0.7
+  alterparam bright=0.5
+  alterparam vol=1.0
+  reset
+  tran 20.8333u 0.22 0.20 20.8333u
+  let vfb = v(a1) - v(ninv1)
+  meas tran fb_max max vfb
+  meas tran fb_min min vfb
+  meas tran oa1_max max v(oa1)
+  meas tran out_pp pp v(nout)
+  wrdata out/pdrive_tran_d07.txt v(nout) vfb
+.endc
+.end

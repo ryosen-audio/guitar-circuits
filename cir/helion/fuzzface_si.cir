@@ -1,0 +1,71 @@
+* fuzzface_si.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/fuzzface_si.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/fuzzface_si.ctrl.
+.title KiCad schematic
+.model QBC108C NPN(IS=18f BF=350 BR=5 VAF=100 RB=50 RC=1 RE=0.5 CJE=15p CJC=6p TF=0.4n TR=10n)
+.param fuzz=0.8
+.param vol=1.0
+.param rsrc=1m
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+Vcc vcc9 0 dc 9
+Rsrc in nin {rsrc}
+R2 ne2 nb1 100k
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+C1 nin nb1 2.2u
+Rfuzz_b nfw 0 {1 + fuzz*1k}
+Rfuzz_a ne2 nfw {1 + (1-fuzz)*1k}
+R1 vcc9 nc1 33k
+Q2 nc2 nc1 ne2 QBC108C
+Q1 nc1 nb1 0 QBC108C
+R4 ntap nc2 8.2k
+C2 nfw 0 20u
+Rvol_a nvol nout {1 + (1-((pow(10,2*vol)-1)/99))*500k}
+Rload nout 0 1Meg
+C3 ntap nvol 10n
+R3 vcc9 ntap 330
+Rvol_b nout 0 {1 + ((pow(10,2*vol)-1)/99)*500k}
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(nb1) v(nc1) v(nc2) v(ne2) v(ntap) v(nout)
+
+  * --- AC Bode: Fuzz 0 / 0.5 / 1.0 (Vol=1.0, rsrc=1m) ---
+  foreach fz 0.0 0.5 1.0
+    alterparam rsrc=1m
+    alterparam fuzz=$fz
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ffsi_ac_f{$fz} mg ph
+  end
+
+  * --- AC Bode: 拾音器源阻抗加载敏感性 (rsrc=1m/5k/10k/50k, Fuzz=0.8, Vol=1.0) ---
+  foreach rs 1m 5k 10k 50k
+    alterparam rsrc=$rs
+    alterparam fuzz=0.8
+    alterparam vol=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ffsi_ac_rs_{$rs} mg ph
+  end
+
+  * --- 稳态瞬态 (0.2s 预热, rsrc=1m): 1kHz 100mV 峰值, Fuzz=0.5 / 1.0 ---
+  foreach fz 0.5 1.0
+    alterparam rsrc=1m
+    alterparam fuzz=$fz
+    alterparam vol=1.0
+    reset
+    tran 20.8333u 0.22 0.20 20.8333u
+    meas tran q2c_max max v(nc2)
+    meas tran q2c_min min v(nc2)
+    meas tran out_pp pp v(nout)
+    wrdata out/ffsi_tran_f{$fz}.txt v(nout) v(nc2)
+  end
+.endc
+.end

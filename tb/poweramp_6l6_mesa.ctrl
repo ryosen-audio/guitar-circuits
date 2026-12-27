@@ -1,0 +1,95 @@
+.control
+  * 差模 d = Vg1 + 51 ∈ [-60,60]；采样独立 DC 负载线支路
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -111 9 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_6l6_mesa_dc.txt ip1 ip2
+
+  reset
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_ac.txt mg ph
+
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/pamp_6l6_mesa_tran.txt v(nsec)
+
+
+  * =====================================================================
+  * 后背板硬件拨档的降压 B+ 扫描（严格按供电拓扑）：
+  *   Spongy      —— PT 初级抽头使整个次级 -15.2%：B+ 460→390V，
+  *                  帘栅按 454/460 同比例降到 385.2V；固定偏置绕组来自
+  *                  同一 PT 次级，同步 -15.2%：-51→-43.24V。
+  *   Tube 5U4G   —— 只降低 B+（5U4G 内阻上的静态压降 ~30V）：460→430V；
+  *                  偏置绕组独立于 B+ 整流管，仍为 -51V。
+  *   Tube Spongy —— 两者叠加：390→360V（再降 30V），偏置 -43.24V。
+  * 每组都同时导出 4×6L6 DC 负载线（差模 Ip1/Ip2 与单臂 Ip1）和
+  * 开环 AC（次级/栅极增益），供 C++ 按档位切换 LUT 与 OPT 常数。
+  * =====================================================================
+
+  * ---- Spongy + Silicon Diode: B+ 390V / bias -43.24V ----
+  alterparam bias = -43.2391
+  reset
+  alter Vb 390
+  alter Vsg 385.1739
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -103.2391 16.7609 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_6l6_mesa_spongy_dc.txt ip1 ip2
+
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_spongy_ac.txt mg ph
+
+  * ---- Bold + 5U4G Tube Rectifier: B+ 430V / bias -51V ----
+  alterparam bias = -51
+  reset
+  alter Vb 430
+  alter Vsg 424.7826
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -111 9 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_6l6_mesa_tube_dc.txt ip1 ip2
+
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_tube_ac.txt mg ph
+
+  * ---- Spongy + 5U4G Tube Rectifier: B+ 360V / bias -43.24V ----
+  alterparam bias = -43.2391
+  reset
+  alter Vb 360
+  alter Vsg 355.3043
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -103.2391 16.7609 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_6l6_mesa_tube_spongy_dc.txt ip1 ip2
+
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_6l6_mesa_tube_spongy_ac.txt mg ph
+.endc

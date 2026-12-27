@@ -1,0 +1,31 @@
+.control
+  * （无 DC 曲线输出: 二极管削波环经 1µF 隔直, DC 扫描不产生削波 —— 基线用 AC+THD）
+
+  * --- AC Bode: Sustain 三档（Tone=0.5） ---
+  foreach s 0.2 0.5 1.0
+    alterparam sus=$s
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/bmp_ac_s$s mg ph
+  end
+
+  * --- AC Bode: Tone 两档（Sustain=0.5） ---
+  foreach t 0.0 1.0
+    alterparam tone=$t
+    alterparam sus=0.5
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/bmp_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.05V 峰值, Sustain=0.8 ---
+  alterparam sus=0.8
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 1.0 0 20.8333u
+  wrdata out/bmp_tran_s08.txt v(nout)
+.endc

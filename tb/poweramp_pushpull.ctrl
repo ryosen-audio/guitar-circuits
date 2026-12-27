@@ -1,0 +1,22 @@
+.control
+  * --- DC 复合曲线: Vg1 扫 -98..22 (差模 d = Vg1+38 ∈ [-60,60]) ---
+  dc Vg1 -98 22 0.05
+  let ip1 = i(Vs1)
+  let ip2 = i(Vs2)
+  wrdata out/pamp_dc.txt ip1 ip2
+
+  reset
+  * --- AC 小信号（差模 → 次级，OPT 低频滚降基线） ---
+  ac dec 100 20 20k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_ac.txt mg ph
+
+  * --- 瞬态: 1kHz 30Vpk 差模 ---
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/pamp_tran_d30.txt v(nsec)
+
+  * --- 工作点打印（自检） ---
+  op
+  print v(a1) v(a2) i(Vs1) i(Vs2) v(g1) v(g2)
+.endc

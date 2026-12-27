@@ -1,0 +1,42 @@
+* BOSS SD-1 Service Notes, 1981, pp. 1-2. ET5212-510A, effect on.
+* U1B pin 7 (a1) -> D6 -> D5 -> pin 6 (ninv). D4 conducts from 6 to 7.
+* U1A pins 1/2 share R9 and C6. VR1 1MB, VR2 10kB, VR3 20kW.
+* W law approximates helion::circuits::detail::w_taper. Semiconductor models
+* are proxies. V3/V4 stand in for the footswitch latch in its active state.
+* Run with an out/ directory in the working directory.
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vref) v(a1) v(a2) v(gate1) v(gate2) v(nout)
+
+  * Small-signal response, Drive at noon and Level full.
+  foreach t 0 0.5 1
+    alterparam tone=$t
+    reset
+    ac dec 100 20 20k
+    let gain_db = db(v(nout))
+    let phase_deg = 180/PI*ph(v(nout))
+    wrdata out/sd1_ac_t$t gain_db phase_deg
+  end
+
+  * Service square wave, 200 Hz, 200 mVpp. Level full.
+  * Drive sweep at full Tone, then Tone sweep at full Drive.
+  foreach d 0 1
+    foreach t 1 0
+      if $d + $t > 0
+        alterparam drv=$d
+        alterparam tone=$t
+        reset
+        tran 2u 120m 100m 2u
+        let vfb = v(a1)-v(ninv)
+        echo Drive $d Tone $t
+        meas tran fb_high max vfb
+        meas tran fb_low min vfb
+        meas tran out_pp pp v(nout)
+        wrdata out/sd1_square_d{$d}_t{$t} v(in) vfb v(a1) v(a2) v(nout)
+      end
+    end
+  end
+.endc

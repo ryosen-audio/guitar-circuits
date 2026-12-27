@@ -1,0 +1,103 @@
+* tonestack_mesa.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/tonestack_mesa.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/tonestack_mesa.ctrl.
+.title KiCad schematic
+.subckt tsmesa in out c1v=680p c2v=20n c3v=20n r1v=250k r2v=1meg r3v=25k r4v=47k
+C1 in a {c1v}
+Rta a out {1 + (1-tkn)*r1v}
+Rtb out b {1 + tkn*r1v}
+R4 in x {r4v}
+Rx x 0 100meg
+C2 x b {c2v}
+Rba b d {1 + bkn*r2v}
+Rma d e {1 + (1-mkn)*r3v}
+Rmb e 0 {1 + mkn*r3v}
+C3 x e {c3v}
+.ends
+.param tkn=0.5
+.param bkn=0.5
+.param mkn=0.5
+Xmesa vin vm tsmesa c1v=680p c2v=20n c3v=20n r1v=250k r2v=1meg r3v=25k r4v=47k
+Vin vin 0 dc 0 ac 1
+
+.control
+  * --- all05 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_all05 mg ph
+
+  * --- m3 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.3
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m3 mg ph
+
+  * --- m5 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m5 mg ph
+
+  * --- m9 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.5
+  alterparam mkn=0.9
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_m9 mg ph
+
+  * --- b0 ---
+  alterparam tkn=0.5
+  alterparam bkn=0.0
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_b0 mg ph
+
+  * --- b1 ---
+  alterparam tkn=0.5
+  alterparam bkn=1.0
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_b1 mg ph
+
+  * --- t0 ---
+  alterparam tkn=0.0
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_t0 mg ph
+
+  * --- t1 ---
+  alterparam tkn=1.0
+  alterparam bkn=0.5
+  alterparam mkn=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(vm))
+  let ph = 180/PI*ph(v(vm))
+  wrdata out/tsm_ac_t1 mg ph
+.endc
+.end

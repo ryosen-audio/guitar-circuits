@@ -1,0 +1,118 @@
+* plumes.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/plumes.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/plumes.ctrl.
+.title KiCad schematic
+.model DCLAMP D(IS=1e-12 N=1 RS=0.001)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model DLED_RED D(IS=1.2e-18 RS=4.0 N=2.2 CJO=15p BV=5 IBV=10u)
+.param gain=0.5
+.param tone=0.5
+.param lvl=1.0
+.param mode=1
+.param tnorm={2*tone-1}
+.param wpos={0.5+0.2*tnorm+0.3*tnorm*tnorm*tnorm}
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+Rpole3 oa3r oa3 1Meg
+Dclp3b vcn oa3 DCLAMP
+Rpole4 oa4r oa4 1Meg
+R13 nr13 nout 100
+Rtone_a nt ntw {1 + wpos*20k}
+R12 nip4 0 1Meg
+Bvcn vcn 0 V = V(vee9) + 2.15
+R9 nt 0 10k
+C5 nt 0 47n
+Bpole4 oa4r 0 V = 0.5*(V(vcc9)+V(vee9)) + 68967*tanh(1e5*(V(nip4)-V(a4))/68967)
+Bpole3 oa3r 0 V = 0.5*(V(vcc9)+V(vee9)) + 68967*tanh(1e5*(V(nt)-V(ninv3))/68967)
+C6 ntw nr8 470n
+Dclp4b vcn oa4 DCLAMP
+R10 a3 ninv3 1k
+R8 nr8 0 330
+C7 a3 ninv3 56p
+Bpole1 oa1r 0 V = 0.5*(V(vcc9)+V(vee9)) + 68967*tanh(1e5*(V(nip1)-V(a1))/68967)
+Bpole2 oa2r 0 V = 0.5*(V(vcc9)+V(vee9)) + 68967*tanh(1e5*(V(nip2)-V(ninv2))/68967)
+Bvcp vcp 0 V = V(vcc9) - 2.15
+Dclp2a oa2 vcp DCLAMP
+Dclp1a oa1 vcp DCLAMP
+Dclp3a oa3 vcp DCLAMP
+Dclp4a oa4 vcp DCLAMP
+C10 a4 nr13 10u
+R11 a3 nc8 1k
+R7 a2 nt 1k
+Dclp1b vcn oa1 DCLAMP
+Rpole2 oa2r oa2 1Meg
+Rgain ngain a2 {1 + gain*1Meg}
+D5 nd45 ninv2 D1N4148
+R6 ninv2 ngain 47k
+D1 ninv2 nsw1 DLED_RED
+R5 nip2 0 10k
+Rload nout 0 1Meg
+C8 nc8 nvol 1u
+C9 nlw nip4 1u
+Rmode3 nsw3 a2 {1m + (mode-3)*(mode-3)*1e9}
+C3 a2 ninv2 56p
+Rlvl_a nvol nlw {1 + (1-lvl)*100k}
+D4 nsw3 nd45 D1N4148
+Rlvl_b nlw 0 {1 + lvl*100k}
+Vcc vcc9 0 dc 9
+Vee vee9 0 dc -9
+R2 in nc1 1k
+C1 nc1 nip1 33n
+R3 nip1 0 10Meg
+R1 in 0 1Meg
+Vin in 0 dc 0 ac 1 sine(0 0.2 1000)
+Ebuf2 a2 0 oa2 0 1
+Ebuf3 a3 0 oa3 0 1
+C2 a1 nip2 1u
+Ebuf4 a4 0 oa4 0 1
+Rmode1 nsw1 a2 {1m + (mode-1)*(mode-1)*1e9}
+R14 nout 0 100k
+R4 nr4 0 4.7k
+D2 nsw1 ninv2 DLED_RED
+Rtone_b ntw ninv3 {1 + (1-wpos)*20k}
+C4 ninv2 nr4 100n
+D3 ninv2 nsw3 D1N4148
+Ebuf1 a1 0 oa1 0 1
+Cpole1 oa1 0 5.305n
+Dclp2b vcn oa2 DCLAMP
+Cpole4 oa4 0 5.305n
+Rpole1 oa1r oa1 1Meg
+Cpole2 oa2 0 5.305n
+Cpole3 oa3 0 5.305n
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vee9) v(a1) v(a2) v(a3) v(a4) v(nout)
+
+  * --- AC Bode: Tone 三档 (Gain=0.5, Mode=1, Level=1.0) ---
+  foreach t 0.0 0.5 1.0
+    alterparam tone=$t
+    alterparam gain=0.5
+    alterparam mode=1
+    alterparam lvl=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/plumes_ac_t{$t} mg ph
+  end
+
+  * --- 稳态瞬态对比 (0.5s 预热至非对称耦合稳态): MODE 1 / 2 / 3, Gain=0.5 ---
+  foreach m 1 2 3
+    alterparam mode=$m
+    alterparam gain=0.5
+    alterparam tone=0.5
+    alterparam lvl=1.0
+    reset
+    tran 20.8333u 2.02 2.00 20.8333u
+    let vfb = v(a2) - v(ninv2)
+    meas tran fb_max max vfb
+    meas tran fb_min min vfb
+    meas tran oa2_max max v(oa2)
+    meas tran out_pp pp v(nout)
+    meas tran out_avg avg v(nout)
+    wrdata out/plumes_tran_m{$m}.txt v(nout) vfb
+  end
+.endc
+.end

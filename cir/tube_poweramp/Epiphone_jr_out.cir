@@ -1,0 +1,12 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.options rshunt=1e12
+.ac dec 20 20 20k
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+Vcc4 /Vcc4_340 0 DC 340 
+X5 Net-_X5-A_ Net-_X5-G2_ /IN Net-_X5-G3_ Net-_X5-G3_ PENTODE_EL84
+R11 0 Net-_X5-G3_ 220
+C1 Net-_X5-G3_ 0 22u
+XTrans /Vcc4_340 Net-_X5-G2_ Net-_X5-A_ /OUT 0 OPT_PP L1=1.8519 L2=1.8519 LS=0.007585 K=0.998
+R_LOAD /OUT 0 1Meg
+.end

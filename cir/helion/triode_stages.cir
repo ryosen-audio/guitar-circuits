@@ -1,0 +1,238 @@
+* triode_stages.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/triode_stages.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/triode_stages.ctrl.
+.title KiCad schematic
+.subckt koren12ax7 a g k
+.param mu=100 ex=1.4 kg1=1060 kp=600 kvb=300 rgi=2k
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(a,k),0)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/sqrt(kvb + max(v(a,k),0)**2)))) )**ex
++  * 2/kg1
+Cgk g k 1.6p
+Cgp g a 1.7p
+Cpk a k 0.4p
+.ends
+* Drive fixed-bias stages from grid voltage. Cold/CF stages include source R for grid current only.
+* Use unloaded replicas to measure the two switched cathode biases at each supply.
+Xmq amq 0 kmq koren12ax7
+Ramq bpm amq 220k
+Rkmq kmq 0 1.8k
+X2q a2q 0 k2q koren12ax7
+Ra2q bp2 a2q 100k
+Rk2q k2q 0 1.8k
+* Hold the measured V3A cathode for the AC transfer. DSP integrates C33.
+Vhold hold 0 0
+Bhold nkmc1 0 I = (v(hold)>0) ? (v(nkmc1)-v(hold))/0.01 : 0
+* AB763 V1B and the idle Vibrato triode share an 820 ohm cathode.
+Xf1q af1q 0 kfq koren12ax7
+Xf2q af2q 0 kfq koren12ax7
+Rf1q bpf af1q 100k
+Rf2q bpf af2q 100k
+Rkfq kfq 0 820
+Vbvc2 bpvc 0 dc 300
+Vbw bpw 0 dc 330
+Vbvc bpvcj 0 dc 330
+X3 a_3 ng3 nk3 koren12ax7
+Rg3 vg3 ng3 320k
+Vg3 vg3 0 dc 0
+Rgl3 ng3 0 1T
+Xc a_c ngc nkc koren12ax7
+Rac bpc a_c 100k
+Vgc vgc 0 dc 0
+Rglc ngc 0 1T
+Rkc nkc 0 10k
+Rgc vgc ngc 235k
+Rg2 vg2 ng2 1
+Vg2 vg2 0 dc 0
+X2 a_2 ng2 nk2 koren12ax7
+Ra2 bp2 a_2 100k
+Vk2 nk2 0 dc 2.1984
+Rgl2 ng2 0 1meg
+Rkvc4 nkvc4 0 56k
+Xvc4 bpvc ngvc4 nkvc4 koren12ax7
+Rgvc4 avc3 ngvc4 1k
+Raj bpj a_j 100k
+Xj a_j ngj nkj koren12ax7
+Rglj ngj 0 1meg
+Rgj vgj ngj 1
+Vgj vgj 0 dc 0
+Xvc3 avc3 ngvc3 nkvc3 koren12ax7
+Vgvc2 vgvc2 0 dc 0
+Rglvc3 ngvc3 0 1T
+Ravc3 bpvc avc3 100k
+Rgvc3 vgvc2 ngvc3 125k
+Rkvc3 nkvc3 0 1.5k
+Vbc bpc 0 dc 330
+Vbm bpm 0 dc 402
+Vbmc bpmc 0 dc 415
+Vbv bpv 0 dc 290
+Vb3 bp3 0 dc 406
+Vb2 bp2 0 dc 406
+Vbj bpj 0 dc 330
+Vbf bpf 0 dc 410
+Vgmc vgmc 0 dc 0
+Rgmc vgmc ngmc 1
+Rkmc1 nkmc1 0 1.8k
+Rglmc ngmc 0 1meg
+Vgw vgw 0 dc 0
+Rgw vgw ngw 235k
+Xw a_w ngw nkw koren12ax7
+Raw bpw a_w 100k
+Vkw nkw 0 dc 1.1347
+Rglw ngw 0 1meg
+Vkv nkv 0 dc 1.49961
+Rglv ngv 0 1meg
+Vkf nkf 0 dc 2.0299
+Rglf ngf 0 1meg
+Raf bpf a_f 100k
+Vgf vgf 0 dc 0
+Xf a_f ngf nkf koren12ax7
+Rgf vgf ngf 1
+Xm a_m ngm nkm koren12ax7
+Ram bpm a_m 220k
+Vkm nkm 0 dc 1.5767
+Vkj nkj 0 dc 2.1072
+Rglm ngm 0 1meg
+Vgm vgm 0 dc 0
+Rgm vgm ngm 1
+Rglvc ngvc 0 1T
+Xvc2 bpvcj ngvc2 nkvc2 koren12ax7
+Vgvc vgvc 0 dc 0
+Ravc1 bpvcj avc1 100k
+Rgvc vgvc ngvc 235k
+Rkvc2 nkvc2 0 100k
+Rgvc2 avc1 ngvc2 1k
+Xv a_v ngv nkv koren12ax7
+Vgv vgv 0 dc 0
+Rgv vgv ngv 1
+Rav bpv a_v 220k
+Xvc1 avc1 ngvc nkvc1 koren12ax7
+Rkvc1 nkvc1 0 820
+Ra3 bp3 a_3 100k
+Rk3 nk3 0 39k
+Xmc1 amc1 ngmc nkmc1 koren12ax7
+Ramc1 bpmc amc1 220k
+Rkmc2 nkmc2 0 100k
+Rgmc2 amc1 ngmc2 1k
+Xmc2 bpmc ngmc2 nkmc2 koren12ax7
+
+.control
+  dc Vgf -10 30.05 0.05
+  wrdata out/ts_fender_gain.txt v(a_f)
+
+  op
+  alter Vkf = $&v(kfq)
+  dc Vgf -10 30.05 0.05
+  wrdata out/ts_fender_recovery.txt v(a_f)
+
+  dc Vgv -10 30.05 0.05
+  wrdata out/ts_vox_gain.txt v(a_v)
+
+  dc Vgj -10 30.05 0.05
+  wrdata out/ts_jcm_gain.txt v(a_j)
+
+  dc Vgc -15 50.05 0.05
+  wrdata out/ts_jcm_cold.txt v(a_c)
+
+  dc Vgw -10 30.05 0.05
+  wrdata out/ts_jcm_warm.txt v(a_w)
+
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg.txt v(a_m)
+
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a.txt v(a_2)
+
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold.txt v(a_3)
+
+  dc Vgvc -10 30.05 0.05
+  wrdata out/ts_jcm_v2a_cf.txt v(nkvc2)
+
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf.txt v(nkmc2)
+
+  dc Vgvc2 -10 30.05 0.05
+  wrdata out/ts_vox_v2a_cf.txt v(nkvc4)
+
+  * =====================================================================
+  * Mesa 前级在 Dual Rectifier 后背板硬件拨档下的供电电压：
+  *   Spongy      —— PT 次级 -15.2%：402/406/406/415 → 340.8/344.2/344.2/351.8V
+  *   Tube 5U4G   —— B+ 再降 30V（-6.52%）：→ 375.8/379.5/379.5/387.9V
+  *   Tube Spongy —— 两者叠加（-21.7%）：→ 314.6/317.7/317.7/324.8V
+  * =====================================================================
+
+  * ---- Spongy + Silicon Diode ----
+  alter Vbm 340.8261
+  alter Vb2 344.2174
+  alter Vb3 344.2174
+  alter Vbmc 351.8478
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_spongy.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_spongy.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_spongy.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_spongy.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_spongy.txt v(nkmc2)
+
+  * ---- Bold + 5U4G Tube Rectifier ----
+  alter Vbm 375.7826
+  alter Vb2 379.5217
+  alter Vb3 379.5217
+  alter Vbmc 387.9348
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_tube.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_tube.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_tube.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_tube.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_tube.txt v(nkmc2)
+
+  * ---- Spongy + 5U4G Tube Rectifier ----
+  alter Vbm 314.6087
+  alter Vb2 317.7391
+  alter Vb3 317.7391
+  alter Vbmc 324.7826
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_tube_spongy.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_tube_spongy.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_tube_spongy.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_tube_spongy.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_tube_spongy.txt v(nkmc2)
+.endc
+.end

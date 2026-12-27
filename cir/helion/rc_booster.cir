@@ -1,0 +1,138 @@
+* rc_booster.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/rc_booster.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/rc_booster.ctrl.
+.title KiCad schematic
+.model D914 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model N5088 NPN(IS=1e-14 BF=400 VAF=120 IKF=0.15 ISE=1e-15 NE=1.5 RB=60 RC=0.5 RE=0.3 CJE=25p CJC=8p TF=0.4n TR=10n)
+.param drv=0.5
+.param bass=0.5
+.param treb=0.5
+.param lvl=0.8
+Vee vee 0 dc -4.5
+Vcc vcc 0 dc 4.5
+R8 b1 op2 4.7k
+C9 op2 n9 1u
+C8 t1 op2 4.7n
+Rtw tw pin6 1
+R10 pin6 0 10k
+C5 b3 c 33n
+Bop1 op1 0 V = 3.5*tanh(-1e5*V(pin2)/3.5)
+R7 t b3 4.7k
+D4 d2b op1 D914
+D6 op1 d6a D914
+C7 t t3 4.7n
+Rb_a b3 bw {1 + (1-bass)*50k}
+D3 d2a d2b D914
+Rt_a t3 tw {1 + (1-treb)*50k}
+Rbw bw c 0.001
+Rl_a n9 nl {1 + (1-lvl)*100k}
+Bop2 op2 0 V = 3.5*tanh(-1e5*V(pin6)/3.5)
+R12 q2e 0 10k
+Rt_b tw t1 {1 + treb*50k}
+C11 q2e out 100n
+R13 out nout 470
+R14 nout 0 100k
+R11 vcc q2b 470k
+C10 nl q2b 100n
+Rl_b nl 0 {1 + lvl*100k}
+Q2 vcc q2b q2e N5088
+R9 c pin6 33k
+C6 b1 c 33n
+C3 op1 pin2 150p
+RPD in 0 1Meg
+D8 d6b pin2 D914
+R2 vcc q1b2 1Meg
+D2 pin2 d2a D914
+R3 q1e 0 10k
+Llut vlut n4 1Meg
+R6 op1 t 0.001
+D7 d6a d6b D914
+Rdrv ndr op1 {1 + drv*250k}
+Rb_b bw b1 {1 + bass*50k}
+C1 q1b q1b2 1u
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+R5 pin2 ndr 22k
+R4 n4 pin2 22k
+Vlut vlut 0 dc 0
+R1 in q1b 10k
+Q1 vcc q1b2 q1e N5088
+C2 q1e n4 1u
+
+.control
+  * DC 级复合曲线（LUT 源，-op1 便于单调递增）
+  alterparam drv=0.5
+  reset
+  dc Vlut -2 2 0.005
+  let yinv = -v(op1)
+  wrdata out/rc_booster_dc.txt yinv
+
+  * AC Bode 组合
+  alterparam drv=0.1
+  alterparam bass=0.0
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b0_t5 mg ph
+
+  alterparam bass=0.5
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t5 mg ph
+
+  alterparam bass=1.0
+  alterparam treb=0.5
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b10_t5 mg ph
+
+  alterparam bass=0.5
+  alterparam treb=0.0
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t0 mg ph
+
+  alterparam treb=1.0
+  reset
+  ac dec 50 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/rc_booster_ac_b5_t10 mg ph
+
+  * AC 网格: Bass/Treble 0..1 五档，用于拟合 NAM 捕获的旋钮位置
+  alterparam drv=0.45
+  alterparam lvl=0.8
+  foreach bb 0.0 0.25 0.5 0.75 1.0
+    foreach tt 0.0 0.25 0.5 0.75 1.0
+      alterparam bass=$bb
+      alterparam treb=$tt
+      reset
+      ac dec 50 20 20k
+      let mg = db(v(nout))
+      let ph = 180/PI*ph(v(nout))
+      wrdata out/rc_booster_grid_b${bb}_t${tt} mg ph
+    end
+  end
+
+  * 瞬态: 1kHz 0.1V, drive 0.1（clean）/0.5
+  alterparam drv=0.1
+  alterparam bass=0.5
+  alterparam treb=0.5
+  alterparam lvl=0.8
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rc_booster_tran_d01.txt v(nout)
+
+  alterparam drv=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rc_booster_tran_d05.txt v(nout)
+.endc
+.end

@@ -1,0 +1,75 @@
+* ep_booster.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/ep_booster.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/ep_booster.ctrl.
+.title KiCad schematic
+.model D1N5819 D(IS=31.7u N=1.05 RS=0.05 CJO=110p BV=40 IBV=1m)
+.model JMMBF5457 NJF(VTO=-1.6 BETA=1.125m LAMBDA=2.3m RD=1 RS=1 CGS=2.8p CGD=2.4p PB=1 IS=1.8e-14)
+.model QBC849C NPN(IS=1.8e-14 BF=450 BR=5 VAF=80 RB=40 CJE=12p CJC=4p TF=0.4n)
+.param gain=0.5
+.param bright=1
+.param boost=1
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+Vcc vcc9 0 dc 9
+R6 in 0 1Meg
+C3 in nr5 47n
+JQ1 nd1q ng1 ns1 JMMBF5457
+C6 ns1 ngpot 10u
+Vin in 0 dc 0 ac 1 sine(0 0.2 1000)
+R2 va nd1q 8.2k
+R7 ng1 0 1Meg
+R8 ns1 0 4.7k
+C4 nd1q nr4 10u
+R14 vb 0 10k
+R5 nr5 ng1 33k
+R1 nd1 va 390
+R4 nr4 n4 1k
+R9 nr9 n9 100
+R12 nout 0 47k
+Rload nout 0 1Meg
+R16 n9 nout {1m + (1-boost)*18k}
+C108 vb 0 47u
+C1 va 0 47u
+R3 n4 nb2 {1m + (1-bright)*15k}
+C8 ne2 nr9 10u
+D1 vcc9 nd1 D1N5819
+R11 ne2 0 10k
+C5 nb2 0 3.3n
+Q2 va nb2 ne2 QBC849C
+R13 va vb 10k
+R10 vb nb2 1Meg
+Rgain ngpot 0 {1 + ((pow(10,2*(1-gain))-1)/99)*10k}
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(va) v(vb) v(ng1) v(ns1) v(nd1q) v(nb2) v(ne2) v(nout)
+
+  * --- AC Bode: 全部 4 组 DIP 组合 x Gain 0/0.5/1.0 ---
+  * (br=1,bo=1 出厂默认; br=1,bo=0 Unity; br=0,bo=0 Vintage; br=0,bo=1 Dark+3dB)
+  foreach bo 0 1
+    foreach br 0 1
+      foreach gg 0.0 0.5 1.0
+        alterparam boost=$bo
+        alterparam bright=$br
+        alterparam gain=$gg
+        reset
+        ac dec 100 20 20k
+        let mg = db(v(nout))
+        let ph = 180/PI*ph(v(nout))
+        wrdata out/ep_ac_bo{$bo}_br{$br}_g{$gg} mg ph
+      end
+    end
+  end
+
+  * --- 稳态瞬态 (0.2s 预热): 1kHz 0.2V 峰值, 出厂默认 (Bright=1, Boost=1), Gain=1.0 ---
+  alterparam gain=1.0
+  alterparam bright=1
+  alterparam boost=1
+  reset
+  tran 20.8333u 2.02 2.00 20.8333u
+  meas tran out_pp pp v(nout)
+  meas tran out_avg avg v(nout)
+  wrdata out/ep_tran_g10.txt v(nout) v(nd1q)
+.endc
+.end

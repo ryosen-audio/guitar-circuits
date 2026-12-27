@@ -1,0 +1,44 @@
+.control
+  * --- DC 复合曲线（健全性检查） ---
+  foreach d 0.1 0.5 1.0
+    alterparam dist=$d
+    reset
+    dc Vlut -0.05 0.05 0.0002
+    wrdata out/dirtyrat_dc_d$d v(nd)
+  end
+
+  * --- AC Bode: Tone 三档（Dist=1.0） ---
+  foreach t 0.0 0.5 1.0
+    alterparam dist=1.0
+    alterparam tone=$t
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/dirtyrat_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.1V 峰值, Dist=1.0 ---
+  alterparam dist=1.0
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/dirtyrat_tran_d10.txt v(nout)
+
+  * --- 192k 瞬态: 抗混叠参考 ---
+  * 48k 直接采样会混叠削波高次谐波, 低估 h7/h9; 4:1 多相滤波后
+  * 得 48k 带限参考, 与 C++ 2x 过采样链对拍。
+  alterparam dist=1.0
+  alterparam tone=0.5
+  reset
+  tran 5.2083u 0.2 0 5.2083u
+  wrdata out/dirtyrat_tran_d10_192k.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vsi1k -4 4 0.01
+  wrdata out/lut_si_1k.txt v(nsi1k)
+  dc Vle -3 3 0.0075
+  wrdata out/lut_led_hi.txt v(nle)
+  dc Vmo -3 3 0.0075
+  wrdata out/lut_mosfet_w.txt v(nmo)
+.endc

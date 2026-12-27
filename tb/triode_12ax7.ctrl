@@ -1,0 +1,32 @@
+.control
+  * --- DC 复合曲线（Vgrid 直接扫描; 板流经 Vsense 采样） ---
+  dc Vgrid -6 1 0.01
+  let ip = i(Vsense)
+  wrdata out/12ax7_dc.txt v(b1x) ip
+
+  * --- DC 阴极旁路复合曲线（固定偏置 1.4557V, -6..+2V） ---
+  dc Vgbp -6 2 0.01
+  wrdata out/12ax7_bp_dc.txt v(b_bp)
+
+  * --- AC Bode: Volume 三档 ---
+  foreach v 0.2 0.5 0.8
+    alterparam volp=$v
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nwip))
+    let ph = 180/PI*ph(v(nwip))
+    wrdata out/12ax7_ac_v$v mg ph
+  end
+
+  * --- 瞬态: 1kHz 1Vpk, Volume=0.5 ---
+  alterparam volp=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/12ax7_tran_v05.txt v(nwip)
+
+  * --- 工作点打印（自检） ---
+  alterparam volp=0.5
+  reset
+  op
+  print v(ng1) v(b1) v(nk) i(Vsense)
+.endc

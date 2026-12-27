@@ -1,0 +1,120 @@
+.control
+  dc Vgf -10 30.05 0.05
+  wrdata out/ts_fender_gain.txt v(a_f)
+
+  op
+  alter Vkf = $&v(kfq)
+  dc Vgf -10 30.05 0.05
+  wrdata out/ts_fender_recovery.txt v(a_f)
+
+  dc Vgv -10 30.05 0.05
+  wrdata out/ts_vox_gain.txt v(a_v)
+
+  dc Vgj -10 30.05 0.05
+  wrdata out/ts_jcm_gain.txt v(a_j)
+
+  dc Vgc -15 50.05 0.05
+  wrdata out/ts_jcm_cold.txt v(a_c)
+
+  dc Vgw -10 30.05 0.05
+  wrdata out/ts_jcm_warm.txt v(a_w)
+
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg.txt v(a_m)
+
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a.txt v(a_2)
+
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold.txt v(a_3)
+
+  dc Vgvc -10 30.05 0.05
+  wrdata out/ts_jcm_v2a_cf.txt v(nkvc2)
+
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf.txt v(nkmc2)
+
+  dc Vgvc2 -10 30.05 0.05
+  wrdata out/ts_vox_v2a_cf.txt v(nkvc4)
+
+  * =====================================================================
+  * Mesa 前级在 Dual Rectifier 后背板硬件拨档下的供电电压：
+  *   Spongy      —— PT 次级 -15.2%：402/406/406/415 → 340.8/344.2/344.2/351.8V
+  *   Tube 5U4G   —— B+ 再降 30V（-6.52%）：→ 375.8/379.5/379.5/387.9V
+  *   Tube Spongy —— 两者叠加（-21.7%）：→ 314.6/317.7/317.7/324.8V
+  * =====================================================================
+
+  * ---- Spongy + Silicon Diode ----
+  alter Vbm 340.8261
+  alter Vb2 344.2174
+  alter Vb3 344.2174
+  alter Vbmc 351.8478
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_spongy.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_spongy.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_spongy.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_spongy.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_spongy.txt v(nkmc2)
+
+  * ---- Bold + 5U4G Tube Rectifier ----
+  alter Vbm 375.7826
+  alter Vb2 379.5217
+  alter Vb3 379.5217
+  alter Vbmc 387.9348
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_tube.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_tube.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_tube.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_tube.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_tube.txt v(nkmc2)
+
+  * ---- Spongy + 5U4G Tube Rectifier ----
+  alter Vbm 314.6087
+  alter Vb2 317.7391
+  alter Vb3 317.7391
+  alter Vbmc 324.7826
+  * Freeze AC cathodes at their zero-input operating points.
+  alter Vhold = 0
+  op
+  print v(amc1) v(nkmc2)
+  wrdata out/ts_bias_tube_spongy.txt v(kmq) v(k2q) v(nkmc1) v(kfq)
+  alter Vkm = $&v(kmq)
+  alter Vk2 = $&v(k2q)
+  alter Vhold = $&v(nkmc1)
+  dc Vgm -10 30.05 0.05
+  wrdata out/ts_mesa_hg_tube_spongy.txt v(a_m)
+  dc Vg2 -10 30.05 0.05
+  wrdata out/ts_mesa_v2a_tube_spongy.txt v(a_2)
+  dc Vg3 -20 140.05 0.05
+  wrdata out/ts_mesa_cold_tube_spongy.txt v(a_3)
+  dc Vgmc -10 30.05 0.05
+  wrdata out/ts_mesa_v3a_cf_tube_spongy.txt v(nkmc2)
+.endc

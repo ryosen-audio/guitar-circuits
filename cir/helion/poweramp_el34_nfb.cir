@@ -1,0 +1,47 @@
+* poweramp_el34_nfb.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/poweramp_el34_nfb.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/poweramp_el34_nfb.ctrl.
+.title KiCad schematic
+.subckt koren_el34_nfb a g2 g k
+.param mu=12.02 ex=1.169 kg1=353.9 kg2=4500 kp=61.11 kvb=29.9 rgi=1000
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(g2,k),1)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/max(v(g2,k),1)))) )**ex
++  * (2/kg1) * atan(max(v(a,k),0)/kvb)
+Bg2 g2 k I = uramp(max(v(g2,k)/mu + v(g,k),0))**ex / kg2
+.ends
+K1 L1a L1b Lsec 0.99862
+.param bias=-42
+.param api=25.0
+* 2204 STD: R22 returns the 4 ohm tap, nsec is referred to 8 ohms.
+.param beta={sqrt(4/8)*4700/(100000+4700)}
+Vin nin 0 dc 0 ac 1
+Vsg sg0 0 dc 470
+Vb bplus 0 dc 470
+L1a pa1 bplus 2.45946
+Rg1 ng1 g1 5.6k
+Bg1 ng1 0 V = {bias} + V(vpi)
+Vs1 pa1 a1 0 dc 0
+Xt1 a1 g2a1 g1 0 koren_el34_nfb
+Rsg1 sg0 g2a1 1k
+Bg2v ng2 0 V = {2*bias} - V(ng1)
+Rg2 ng2 g2 5.6k
+Xt2 a2 g2a2 g2 0 koren_el34_nfb
+Rsg2 sg0 g2a2 1k
+L1b bplus pa2 2.45946
+Vs2 pa2 a2 0 dc 0
+Efb fb 0 nsec 0 {-beta}
+Epi vpi 0 nin fb {api}
+Lsec nsec 0 0.0231515
+Rload nsec 0 8
+
+.control
+  ac dec 200 1 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_el34_nfb_ac.txt mg ph
+
+  reset
+  op
+  print v(ng1) v(ng2) i(Vs1) i(Vs2)
+.endc
+.end

@@ -1,0 +1,21 @@
+.control
+  * --- 工作点打印（自检: 全节点 ≈ 0V） ---
+  op
+  print v(nbuf) v(np1) v(ns1) v(np4) v(ns4)
+
+  * --- AC Bode: Vctl 五档 ---
+  foreach c 0.0 -0.5 -1.0 -1.5 -2.0
+    alterparam ctl=$c
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(ns4))
+    let ph = 180/PI*ph(v(ns4))
+    wrdata out/phase90_ac_c$c mg ph
+  end
+
+  * --- 瞬态: 1kHz 0.3V, Vctl=-1 ---
+  alterparam ctl=-1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/phase90_tran_c-1 v(ns4)
+.endc

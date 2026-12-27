@@ -1,0 +1,29 @@
+.control
+  * 差模 d = Vg1 + 9.7386 ∈ [-30,30]；采样独立 DC 负载线支路
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -39.7386 20.2614 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_el84_dc.txt ip1 ip2
+  * 共模电流（阴极自偏置）：4×EL84 共用 50Ω 阴极电阻
+  let isum = ip1 + ip2
+  wrdata out/pamp_el84_sum.txt isum
+  * Include both screens and the grid current in the shared cathode charge.
+  let ik1 = ip1 + (2*v(sg0)-v(g2a1dca)-v(g2a1dcb))/100 + v(g1dc,g1d)/750
+  wrdata out/pamp_el84_cathode.txt ik1
+
+  reset
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_el84_ac.txt mg ph
+
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/pamp_el84_tran.txt v(nsec)
+
+.endc

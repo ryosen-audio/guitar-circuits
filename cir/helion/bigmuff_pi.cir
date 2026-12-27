@@ -1,0 +1,84 @@
+* bigmuff_pi.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/bigmuff_pi.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/bigmuff_pi.ctrl.
+.title KiCad schematic
+.model D914 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model BMPQ NPN(IS=1e-14 BF=350 BR=4 RB=120 CJE=30p CJC=10p TF=0.5n)
+.param sus=0.5
+.param tone=0.5
+.param vol=1.0
+D2 nq2b ndio2 D914
+D1 ndio2 nq2b D914
+Q2 nc2 nq2b nq2e BMPQ
+D3 ndio3 nq3b D914
+D4 nq3b ndio3 D914
+Rf3 nc3 nq3b 470k
+Rf2 nc2 nq2b 470k
+Rtone_lp ntoneP ntw {1 + tone*100k}
+Rtone_hp ntw ntoneB {1 + (1-tone)*100k}
+Rvol_b nvol ng {1 + vol*100k}
+Cout nvol nout 1u
+Rvol_a ntw nvol {1 + (1-vol)*100k}
+C9t ntoneP ng 10n
+R5t ntoneA ntoneP 39k
+R8t ntoneB ng 22k
+C8t ntoneA ntoneB 4n
+C13 nc4 ntoneA 0.1u
+R23 nc1 nsus 1k
+R9 nq1b nc1 470k
+Rsus nsus nsus2 {1 + (1-sus)*100k}
+Rld nout ng 100k
+Rf4 nc4 nq4b 470k
+C4 nsus2 nq2b 1u
+R22 nq1e ng 100
+C6 nc2 ndio2 1u
+C12c nc2 nq3b 1u
+C7 nc3 ndio3 1u
+R3c nc3 vcc9 15k
+Q3 nc3 nq3b nq3e BMPQ
+R2c nc2 vcc9 10k
+R10 nq2e ng 150
+C19 nc3 nq4b 1u
+R21 nq3e ng 150
+Q4 nc4 nq4b nq4e BMPQ
+R6c nc4 vcc9 15k
+R4e nq4e ng 3.3k
+R1c nc1 vcc9 10k
+Q1 nc1 nq1b nq1e BMPQ
+R2 nq1c nq1b 39k
+Vcc9 vcc9 0 dc 4.5
+Vee ng 0 dc -4.5
+Vin in 0 dc 0 ac 1 sine(0 0.05 1000)
+C1 in nq1c 1u
+
+.control
+  * （无 DC 曲线输出: 二极管削波环经 1µF 隔直, DC 扫描不产生削波 —— 基线用 AC+THD）
+
+  * --- AC Bode: Sustain 三档（Tone=0.5） ---
+  foreach s 0.2 0.5 1.0
+    alterparam sus=$s
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/bmp_ac_s$s mg ph
+  end
+
+  * --- AC Bode: Tone 两档（Sustain=0.5） ---
+  foreach t 0.0 1.0
+    alterparam tone=$t
+    alterparam sus=0.5
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/bmp_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.05V 峰值, Sustain=0.8 ---
+  alterparam sus=0.8
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 1.0 0 20.8333u
+  wrdata out/bmp_tran_s08.txt v(nout)
+.endc
+.end

@@ -1,0 +1,107 @@
+* rat_lm308.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/rat_lm308.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/rat_lm308.ctrl.
+.title KiCad schematic
+.model DCLAMP D(IS=1e-12 N=1 RS=0.001)
+.model D914 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model DLED D(IS=1e-18 RS=2.5 N=1.6 EG=2.2 XTI=3 CJO=20p M=0.3 BV=5 IBV=100u)
+.model D2N7000 D(IS=1e-11 RS=0.35 N=1.0 EG=1.11 XTI=3 CJO=15p M=0.35 BV=60 IBV=100u)
+.model J2N5458 NJF(VTO=-1.2 BETA=0.0012 LAMBDA=2m RD=10 RS=10 CGD=2p CGS=4p)
+.param dist=1.0
+.param tone=0.5
+.param vol=1.0
+Vee ng 0 dc -4.5
+Vcc9 vcc9 0 dc 4.5
+Vneg vcn 0 dc -2.9
+Vpos vcp 0 dc 2.9
+Dclp1 npole2 vcp DCLAMP
+Rpole npole npole2 1k
+Rdist a1 nin3 {1 + ((pow(10,2*dist)-1)/99)*100k}
+Dclp2 vcn npole2 DCLAMP
+Ebuf a1 0 npole2 0 1
+Cz6 nz5 ng 4.7u
+Cz5 nz4 ng 2.2u
+Vle vle 0 dc 0
+Rz5 nin3 nz5 560
+Rle vle nle 1k
+Cpole npole2 0 15.915u
+Rz4 nin3 nz4 47
+C4 a1 nin3 100p
+Dmo1 nmo 0 D2N7000
+Rmo vmo nmo 1k
+Dmo2 0 nmo D2N7000
+D2 0 nd D914
+D1 nd 0 D914
+C8 nv ng 3.3n
+Rtone nf nv {1 + ((pow(10,2*tone)-1)/99)*100k}
+J1 vcc9 ngate ns J2N5458
+R3 nin nin2 1k
+R2 nin 0 1Meg
+C2 nin2 ng 1n
+C1 in nin 22n
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+R1 in ng 1Meg
+Llut vlut nin2 1Meg
+Vlut vlut 0 dc 0
+Vmo vmo 0 dc 0
+Bpole npole 0 V = 4774.6*tanh(1e5*(V(nin2) - V(nin3))/4774.6)
+Dle2 0 nle DLED
+Dle1 nle 0 DLED
+Vsi1k vsi1k 0 dc 0
+Rsi1k vsi1k nsi1k 1k
+Dsi1k2 0 nsi1k D914
+Dsi1k1 nsi1k 0 D914
+C7 a1 ncl 4.7u
+R7 nd nf 1.5k
+R6 ncl nd 1k
+Rvol_b nout ng {1 + ((pow(10,2*vol)-1)/99)*100k}
+Cout ns nvolc 1u
+Rvol_a nvolc nout {1 + (1-((pow(10,2*vol)-1)/99))*100k}
+C9 nv ngate 22n
+R9g ngate ng 1Meg
+R9s ns ng 10k
+
+.control
+  * --- DC 复合曲线（健全性检查） ---
+  foreach d 0.1 0.5 1.0
+    alterparam dist=$d
+    reset
+    dc Vlut -0.05 0.05 0.0002
+    wrdata out/rat_dc_d$d v(nd)
+  end
+
+  * --- AC Bode: Tone 三档（Dist=1.0） ---
+  foreach t 0.0 0.5 1.0
+    alterparam dist=1.0
+    alterparam tone=$t
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/rat_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 源数据）: 1kHz, 0.1V 峰值, Dist=1.0 ---
+  alterparam dist=1.0
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/rat_tran_d10.txt v(nout)
+
+  * --- 192k 瞬态: 抗混叠参考 ---
+  * 48k 直接采样会混叠削波高次谐波, 低估 h7/h9; 4:1 多相滤波后
+  * 得 48k 带限参考, 与 C++ 2x 过采样链对拍。
+  alterparam dist=1.0
+  alterparam tone=0.5
+  reset
+  tran 5.2083u 0.2 0 5.2083u
+  wrdata out/rat_tran_d10_192k.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vsi1k -4 4 0.01
+  wrdata out/lut_si_1k.txt v(nsi1k)
+  dc Vle -3 3 0.0075
+  wrdata out/lut_led_hi.txt v(nle)
+  dc Vmo -3 3 0.0075
+  wrdata out/lut_mosfet_w.txt v(nmo)
+.endc
+.end

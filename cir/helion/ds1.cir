@@ -1,0 +1,153 @@
+* ds1.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/ds1.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/ds1.ctrl.
+.title KiCad schematic
+.model DCLAMP D(IS=1e-12 N=1 RS=0.001)
+.model Q2SC2240 NPN(IS=1.5e-14 BF=350 BR=5 VAF=100 RB=60 CJE=20p CJC=6p TF=0.5n)
+.model D1S1588 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model J2SK30 NJF(VTO=-1.2 BETA=1.2m LAMBDA=2m RD=10 RS=10 CGD=2p CGS=4p)
+.param dist=0.5
+.param tone=0.5
+.param lvl=1.0
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+Vcc vcc9 0 dc 9
+C23 vcc9 0 100u
+R23 nout 0 100k
+Rdist_b nvr1w nr13 {1 + (1-dist)*100k}
+Cpolea oaa 0 10.61n
+R14 a1a nc9 2.2k
+Rpoleb oabr oab 1Meg
+R7 nc2 nb2 470k
+Rdist_a a1a nvr1w {1 + dist*100k}
+Rlvl_a ntwip nlv {1 + (1-lvl)*100k}
+R15 nr15 nttreb 2.2k
+R33 wet_ctl nd7k 1Meg
+Cpoleb oab 0 10.61n
+Dclpb2 vcn oab DCLAMP
+Bvcp vcp 0 V = V(vcc9) - 1.60
+C8 nc8 0 0.47u
+R18 nlv nq7d 10k
+Q3 vcc9 nb3 ne3 Q2SC2240
+C4 nc2 nb2 250p
+R39 nc5 nipb 47k
+R9 ne2 0 22
+Rtone_a ntbass ntwip {1 + tone*20k}
+C12 ntbass vref 0.1u
+Rtone_b ntwip nttreb {1 + (1-tone)*20k}
+Dclpb1 oab vcp DCLAMP
+Bpolea oaar 0 V = 0.5*V(vcc9) + 10610*tanh(1e5*(V(a1b)-V(ninva))/10610)
+R19 nq7s vref 1Meg
+C5 nc2 nc5 68n
+C15 vref 0 47u
+D8 0 nipb D1S1588
+C9 nc9 nclip 0.47u
+Vwet wet_ctl 0 dc 8.5
+D7 gwet nd7k D1S1588
+Vin in 0 dc 0 ac 1 sine(0 0.1 1000)
+R1 in nc1 1k
+C1 nc1 nb1 47n
+Q1 vcc9 nb1 ne1 Q2SC2240
+R5 nq6s vref 1Meg
+R25 vref 0 10k
+Rlvl_b nlv vref {1 + lvl*100k}
+R3 ne1 0 10k
+R2 nb1 vref 470k
+R10 nc5 vref 100k
+C2 ne1 nq6d 0.47u
+C13 nq7s nb3 47n
+R17 nttreb vref 6.8k
+R4 nq6d vref 100k
+R21 ne3 0 10k
+R24 vcc9 vref 10k
+D4 vref nclip D1S1588
+R16 nclip ntbass 6.8k
+C3 nq6s nb2 47n
+Rgate_ref gwet vref 10Meg
+D5 nclip vref D1S1588
+Ebufa a1a 0 oaa 0 1
+C14 nc14 nout 1u
+Q2 nc2 nb2 ne2 Q2SC2240
+R6 nb2 0 100k
+C10 nclip vref 10n
+R22 ne3 nc14 1k
+R11 ninva nvr1w 100k
+R8 vcc9 nc2 10k
+C7 a1a nvr1w 100p
+C11 nclip nr15 22n
+R20 nb3 vref 1Meg
+JQ7 nq7d gwet nq7s J2SK30
+JQ6 nq6d gwet nq6s J2SK30
+Rload nout 0 1Meg
+Dclpa1 oaa vcp DCLAMP
+Bpoleb oabr 0 V = 0.5*V(vcc9) + 10610*tanh(1e5*(V(nipb)-V(a1b))/10610)
+Rpolea oaar oaa 1Meg
+Ebufb a1b 0 oab 0 1
+Bvcn vcn 0 V = 1.60
+Dclpa2 vcn oaa DCLAMP
+R13 nr13 nc8 4.7k
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(vcc9) v(vref) v(nb2) v(nc2) v(a1b) v(a1a) v(nclip) v(nout)
+
+  * --- AC Bode: Tone 三档 (Dist=0.5, Level=1.0) ---
+  foreach t 0.0 0.5 1.0
+    alterparam dist=0.5
+    alterparam tone=$t
+    alterparam lvl=1.0
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ds1_ac_t$t mg ph
+  end
+
+  * --- 稳态 1kHz 正弦瞬态 (0.2s 预热), Dist=0.5 / 1.0 ---
+  foreach d 0.5 1.0
+    alterparam dist=$d
+    alterparam tone=0.5
+    alterparam lvl=1.0
+    reset
+    tran 20.8333u 0.22 0.20 20.8333u
+    let vclip = v(nclip) - v(vref)
+    meas tran clip_max max vclip
+    meas tran clip_min min vclip
+    meas tran oaa_max max v(oaa)
+    meas tran out_pp pp v(nout)
+    wrdata out/ds1_tran_d{$d}.txt v(nout) vclip
+  end
+
+  * --- BOSS DS-1 Service Notes p.6 三组官方 200Hz 100mVpp 方波回归 ---
+  * Case 1: Tone=1.0, Dist=0.0, Level=1.0 (~0.44 Vpp 尖脉冲)
+  alterparam tone=1.0
+  alterparam dist=0.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq1_pp pp v(nout)
+  wrdata out/ds1_square_t1_d0.txt v(in) v(nout)
+
+  * Case 2: Tone=0.0, Dist=0.0, Level=1.0 (~0.66 Vpp 缓变方波)
+  alterparam tone=0.0
+  alterparam dist=0.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq2_pp pp v(nout)
+  wrdata out/ds1_square_t0_d0.txt v(in) v(nout)
+
+  * Case 3: Tone=0.0, Dist=1.0, Level=1.0 (~0.76-0.80 Vpp 深度方波)
+  alterparam tone=0.0
+  alterparam dist=1.0
+  alterparam lvl=1.0
+  reset
+  alter @Vin[pulse] = [ -0.05 0.05 0.5m 1u 1u 2.499m 5m ]
+  tran 5u 0.12 0.10 5u
+  meas tran sq3_pp pp v(nout)
+  wrdata out/ds1_square_t0_d1.txt v(in) v(nout)
+.endc
+.end

@@ -1,0 +1,84 @@
+* ts9.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/ts9.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/ts9.ctrl.
+.title KiCad schematic
+.model D914 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 EG=1.11 XTI=2 BV=100 IBV=100u)
+.model SC1815 NPN(IS=1e-14 BF=280 BR=5 RB=80 CJE=25p CJC=8p TF=0.6n)
+.param drv=0.8
+.param tone=0.5
+.param lvl=1.0
+Das3 nas 0 D914
+Das1 0 nas_m D914
+Ras vas nas 4.7k
+Vas vas 0 dc 0
+Das2 nas_m nas D914
+Bamp2 a2 0 V = 3.5*tanh(1e5*(V(nt) - V(nm))/3.5)
+R8 nwip nwip2 220
+Rtone_a nt nwip {1 + tone*20k}
+C6 nwip2 ng 0.22u
+Rz1 ninv nz1 4.7k
+Bamp1 a1 0 V = 3.5*tanh(1e5*(V(nip) - V(ninv))/3.5)
+RB nlv nrb 470
+C9 nrb nout 10u
+RC nout ng 100k
+D2 a1 ninv D914
+D1 ninv a1 D914
+Rpot nz2 ninv {1 + ((pow(10,2*drv)-1)/99)*500k}
+Cz1 nz1 ng 0.047u
+C4 a1 ninv 51p
+Rf nm a2 1k
+Rtone_b nwip nm {1 + (1-tone)*20k}
+Rlvl_b nlv ng {1 + lvl*100k}
+Rlvl_a a2 nlv {1 + (1-lvl)*100k}
+Rz2 a1 nz2 51k
+C5 nt ng 0.22u
+R7 a1 nt 1k
+Vsi vsi 0 dc 0
+Rsi vsi nsi 4.7k
+Dsi1 nsi 0 D914
+Dsi2 0 nsi D914
+C2 nbuf nip 1u
+Q1 vcc9 nb nbuf SC1815
+R3 nbuf ng 10k
+Vlut vlut 0 dc 0
+Llut vlut nip 1Meg
+R5 nip 0 10k
+R2 nb 0 510k
+Vin in 0 dc 0 ac 1 sine(0 0.3 1000)
+Vcc9 vcc9 0 dc 4.5
+Vee ng 0 dc -4.5
+C1 in nb 20n
+
+.control
+  * --- DC 削波级曲线（拓扑健全性检查：DC 下 Z1→∞，曲线应近似 y=x） ---
+  foreach d 0.1 0.5 1.0
+    alterparam drv=$d
+    reset
+    dc Vlut -2 2 0.005
+    wrdata out/ts9_dc_d$d v(a1)
+  end
+
+  * --- AC Bode: Tone 三档（Drive=0.8, Level=1） ---
+  foreach t 0.0 0.5 1.0
+    alterparam tone=$t
+    alterparam drv=0.8
+    reset
+    ac dec 100 20 20k
+    let mg = db(v(nout))
+    let ph = 180/PI*ph(v(nout))
+    wrdata out/ts9_ac_t$t mg ph
+  end
+
+  * --- 瞬态（THD/WAV 基线源）: 1kHz, 0.3V 峰值, Drive=0.8 ---
+  alterparam drv=0.8
+  alterparam tone=0.5
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/ts9_tran_d08.txt v(nout)
+
+  * --- 器件曲线 DC 扫描 ---
+  dc Vsi -2 2 0.005
+  wrdata out/lut_si_sym.txt v(nsi)
+  dc Vas -2 2 0.005
+  wrdata out/lut_si_asym.txt v(nas)
+.endc
+.end

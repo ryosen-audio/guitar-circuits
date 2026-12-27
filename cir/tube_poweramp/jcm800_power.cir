@@ -1,0 +1,58 @@
+.title KiCad schematic
+.include ../../lib/helion_spice.lib
+.model __RV1 potentiometer( r=22k position=0.5 )
+.options rshunt=1e12
+.ac dec 20 20 20k
+X3 Net-_X3-A_ Net-_X3-G2_ Net-_X3-G1_ 0 0 PENTODE_EL34
+R14 Net-_V2--_ Net-_X3-G1_ 5.6k
+R12 /Vb_NEG57 Net-_V2--_ 220k
+R7 Net-_C2-Pad2_ Net-_V3-+_ 100k
+Cm4 Net-_X3-G1_ Net-_X3-A_ 1.6p
+V3 Net-_V3-+_ /OUT DC 0 
+R18 Net-_L2-Pad2_ Net-_X3-A_ 10
+R16 Net-_X3-G2_ /Vcc2_467 1k
+C8 /Vcc3_468 Net-_X3-A_ 1n
+L2 Net-_XTrans-P1_ Net-_L2-Pad2_ 10m
+R19 Net-_L3-Pad2_ Net-_C10-Pad1_ 6.8
+R_LOAD /OUT 0 1Meg
+L4 Net-_C10-Pad1_ 0 23m
+R17 Net-_X2-A_ Net-_L1-Pad1_ 10
+C9 /OUT 0 1n
+C10 Net-_C10-Pad1_ 0 193
+R20 Net-_C10-Pad1_ 0 45
+XTrans Net-_XTrans-P1_ /Vcc3_468 Net-_XTrans-P2_ 0 /OUT OPT_PP L1=27.933 L2=27.933 LS=0.114413 K=0.998
+C7 Net-_X2-A_ /Vcc3_468 1n
+L3 /OUT Net-_L3-Pad2_ 0.6m
+L1 Net-_L1-Pad1_ Net-_XTrans-P2_ 10m
+X2 Net-_X2-A_ Net-_X2-G2_ Net-_X2-G1_ 0 0 PENTODE_EL34
+Cm3 Net-_X2-G1_ Net-_X2-A_ 1.6p
+R13 Net-_V1--_ Net-_X2-G1_ 5.6k
+R11 Net-_V1--_ /Vb_NEG57 220k
+V2 Net-_V2-+_ Net-_V2--_ DC 0 
+R15 Net-_X2-G2_ /Vcc2_467 1k
+Cm1 Net-_X1a-A_ Net-_X1a-G_ 1.6p
+Cm2 Net-_X1b-A_ Net-_X1b-G_ 1.6p
+R4 Net-_R2-Pad2_ Net-_X1b-G_ 1Meg
+C2 Net-_X1b-G_ Net-_C2-Pad2_ 100n
+Vcc3 /Vcc3_468 0 DC 468 
+Vcc2 /Vcc2_467 0 DC 467 
+Vcc1 /Vcc1_390 0 DC 390 
+Vb /Vb_NEG57 0 DC -57 
+R5 Net-_R2-Pad2_ Net-_C2-Pad2_ 10k
+R6 Net-_C2-Pad2_ 0 4.7k
+R1 /IN Net-_C1-Pad1_ 10
+C3 Net-_C3-Pad1_ 0 100n
+ARV1 Net-_C2-Pad2_ Net-_C3-Pad1_ Net-_C3-Pad1_ __RV1
+R2 Net-_X1a-G_ Net-_R2-Pad2_ 1Meg
+C1 Net-_C1-Pad1_ Net-_X1a-G_ 22n
+VIN /IN 0 DC 0 SIN( 0 0.1 1k 0 0 0 ) AC 1  
+X1a Net-_X1a-A_ Net-_X1a-G_ Net-_X1a-K_ TRIODE_12AX7
+X1b Net-_X1b-A_ Net-_X1b-G_ Net-_X1a-K_ TRIODE_12AX7
+R3 Net-_X1a-K_ Net-_R2-Pad2_ 470
+C6 Net-_X1a-A_ Net-_X1b-A_ 1p
+R10 /Vcc1_390 Net-_X1b-A_ 100k
+C5 Net-_X1b-A_ Net-_V2-+_ 22n
+C4 Net-_X1a-A_ Net-_V1-+_ 22n
+R9 /Vcc1_390 Net-_X1a-A_ 82k
+V1 Net-_V1-+_ Net-_V1--_ DC 0 
+.end

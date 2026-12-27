@@ -1,0 +1,85 @@
+* poweramp_el84.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/poweramp_el84.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/poweramp_el84.ctrl.
+.title KiCad schematic
+.subckt koren_el84 a g2 g k
+.param mu=21.29 ex=1.240 kg1=401.7 kg2=4500 kp=111.04 kvb=17.9 rgi=1000
+Bg1 g k I = (v(g,k) > 0) ? v(g,k)/rgi : 0
+Bp a k I = uramp( (max(v(g2,k),1)/kp) *
++  log(1 + exp(kp*(1/mu + v(g,k)/max(v(g2,k),1)))) )**ex
++  * (2/kg1) * atan(max(v(a,k),0)/kvb)
+Bg2 g2 k I = uramp(max(v(g2,k)/mu + v(g,k),0))**ex / kg2
+.ends
+K1 L1a L1b Lsec 0.99900
+.param bias=-9.7386
+* Two matched parallel valves: 1.5k per control grid = 750 ohm per arm.
+* DC load line carries only the deviation from transformer idle current.
+Iq1 0 pdc1 dc 0
+Iq2 0 pdc2 dc 0
+* Voltages referred to the shared cathode. Four EL84s at 305/300 V and 50 ohms settle at 9.7386 V.
+Vb bplus 0 dc {305+bias}
+Vsg sg0 0 dc {300+bias}
+Xt1dcb a1dc g2a1dcb g1d 0 koren_el84
+Xt1dca a1dc g2a1dca g1d 0 koren_el84
+Edc1 g1dc 0 ng1 0 1
+Rload nsec 0 8
+Lsec nsec 0 0.0318310
+Rsg1b sg0 g2a1b 100
+Xt1b a1 g2a1b g1 0 koren_el84
+Rgdc1 g1dc g1d 750
+Rdc1 bplus pdc1 1k
+Vs1 pa1 a1 0 dc 0
+Vs1dc pdc1 a1dc 0 dc 0
+L1a pa1 bplus 3.97887
+Rsg1dcb sg0 g2a1dcb 100
+Rsg1dca sg0 g2a1dca 100
+Rsg1 sg0 g2a1 100
+Vg1 ng1 0 dc -9.7386 ac 1 sine(-9.7386 10 1000)
+Rg1 ng1 g1 750
+Xt1 a1 g2a1 g1 0 koren_el84
+Rg2 ng2 g2 750
+Bg2v ng2 0 V = -19.4772 - V(ng1)
+Xt2 a2 g2a2 g2 0 koren_el84
+Edc2 g2dc 0 ng2 0 1
+Rsg2 sg0 g2a2 100
+Xt2dcb a2dc g2a2dcb g2d 0 koren_el84
+Rsg2dcb sg0 g2a2dcb 100
+Xt2b a2 g2a2b g2 0 koren_el84
+Rsg2b sg0 g2a2b 100
+Rgdc2 g2dc g2d 750
+L1b bplus pa2 3.97887
+Rdc2 bplus pdc2 1k
+Vs2dc pdc2 a2dc 0 dc 0
+Rsg2dca sg0 g2a2dca 100
+Vs2 pa2 a2 0 dc 0
+Xt2dca a2dc g2a2dca g2d 0 koren_el84
+
+.control
+  * 差模 d = Vg1 + 9.7386 ∈ [-30,30]；采样独立 DC 负载线支路
+  op
+  alter Iq1 = $&i(Vs1)
+  alter Iq2 = $&i(Vs2)
+  op
+  print v(a1dc) v(a2dc) i(Vs1dc) i(Vs2dc)
+  dc Vg1 -39.7386 20.2614 0.05
+  let ip1 = i(Vs1dc)
+  let ip2 = i(Vs2dc)
+  wrdata out/pamp_el84_dc.txt ip1 ip2
+  * 共模电流（阴极自偏置）：4×EL84 共用 50Ω 阴极电阻
+  let isum = ip1 + ip2
+  wrdata out/pamp_el84_sum.txt isum
+  * Include both screens and the grid current in the shared cathode charge.
+  let ik1 = ip1 + (2*v(sg0)-v(g2a1dca)-v(g2a1dcb))/100 + v(g1dc,g1d)/750
+  wrdata out/pamp_el84_cathode.txt ik1
+
+  reset
+  ac dec 100 10 60k
+  let mg = db(v(nsec))
+  let ph = 180/PI*ph(v(nsec))
+  wrdata out/pamp_el84_ac.txt mg ph
+
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/pamp_el84_tran.txt v(nsec)
+
+.endc
+.end

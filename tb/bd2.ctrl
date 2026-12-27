@@ -1,0 +1,71 @@
+.control
+  * --- 器件曲线 ---
+  dc Vsi2x -4 4 0.005
+  wrdata out/lut_si_2x.txt v(d2x)
+
+  * --- AC: Drive/Tone 组合（显式写文件名，避免 foreach 变量拼接） ---
+  alterparam gain=0.0
+  alterparam tone=0.5
+  alterparam level=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.0_t0.5 mg ph
+
+  alterparam gain=0.3
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.3_t0.5 mg ph
+
+  alterparam gain=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.5_t0.5 mg ph
+
+  alterparam gain=0.9
+  alterparam tone=0.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.9_t0.0 mg ph
+
+  alterparam tone=0.5
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.9_t0.5 mg ph
+
+  alterparam tone=1.0
+  reset
+  ac dec 100 20 20k
+  let mg = db(v(nout))
+  let ph = 180/PI*ph(v(nout))
+  wrdata out/bd2_ac_g0.9_t1.0 mg ph
+
+  * --- 48kHz 瞬态基线 ---
+  alterparam gain=0.9
+  alterparam tone=0.5
+  alterparam level=1.0
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/bd2_tran_g09.txt v(nout)
+
+  * --- 低增益 48kHz 瞬态 ---
+  alterparam gain=0.3
+  reset
+  tran 20.8333u 0.2 0 20.8333u
+  wrdata out/bd2_tran_g03.txt v(nout)
+
+  * --- 192kHz 抗混叠瞬态基线 ---
+  alterparam gain=0.9
+  reset
+  tran 5.20833u 0.2 0 5.20833u
+  wrdata out/bd2_tran_g09_192k.txt v(nout)
+.endc

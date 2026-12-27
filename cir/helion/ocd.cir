@@ -1,0 +1,128 @@
+* ocd.cir -- Generated from ryosen-audio/helion-lab kicad/schematics/helion/ocd.kicad_sch
+* Do not hand-edit netlist topology here; edit the KiCad schematic & kicad/tb/ocd.ctrl.
+.title KiCad schematic
+.model DCLAMP D(IS=1e-12 N=1 RS=0.001)
+.model M2N7000 NMOS(LEVEL=1 VTO=2.0 KP=0.12 LAMBDA=0.01 RD=1.0 RS=0.5 IS=1e-14 CBD=25p CBS=25p CGSO=20p CGDO=10p)
+.model D1N34A D(IS=2.6u RS=2.0 N=1.6 CJO=2p BV=60 IBV=100u)
+.param drv=0.5
+.param tone=0.5
+.param lvl=1.0
+.param hp=1
+.param ge=1
+.param rvol=500k
+.options method=gear reltol=1e-4 abstol=1e-9 vntol=1e-6
+C2 nc2 0 68n
+C3 a1 ninv1 220p
+R4 ninv1 nc2 2.2k
+Rge nclip nq2s {1m + ge*1e9}
+C11 va 0 220u
+Bpole2 oa2r 0 V = 0.5*V(va) + 68967*tanh(1e5*(V(nip2)-V(ninv2))/68967)
+R8 nclip nip2 10k
+C1 in n1 22n
+R1 n1 nip1 10k
+R2 nip1 vref 470k
+Vcc vcc9 0 dc 9
+Rdrv ndrv ninv1 {1 + ((pow(10,2*drv)-1)/99)*1Meg}
+R7 a1 nclip 10k
+C4 nclip vref 1n
+R22 vref 0 10k
+M1 nclip nclip vref vref M2N7000
+Bvcp vcp 0 V = V(va) - 1.65
+Rpd in 0 1Meg
+Vin in 0 dc 0 ac 1 sine(0 0.2 1000)
+R21 va vref 10k
+C12 vref 0 220u
+Bpole1 oa1r 0 V = 0.5*V(va) + 68967*tanh(1e5*(V(nip1)-V(ninv1))/68967)
+Rpole1 oa1r oa1 1Meg
+M2 vref vref nq2s nq2s M2N7000
+Cpole1 oa1 0 5.305n
+R20 vcc9 va 27
+Dclp1b vcn oa1 DCLAMP
+D1 nclip nq2s D1N34A
+Dclp1a oa1 vcp DCLAMP
+R10 a2 ninv2 150k
+Bvcn vcn 0 V = 1.65
+R6 a1 ndrv 18k
+Ebuf1 a1 0 oa1 0 1
+Dclp2a oa2 vcp DCLAMP
+Dclp2b vcn oa2 DCLAMP
+Rpole2 oa2r oa2 1Meg
+C5 ninv2 nr9 100n
+Cpole2 oa2 0 5.305n
+C6 a2 ninv2 220p
+R14 nr14 0 1k
+Rvol_b nout 0 {1 + lvl*rvol}
+Rload nout 0 1Meg
+Rtone ntw nr14 {1 + tone*10k}
+Ebuf2 a2 0 oa2 0 1
+R12 nc7 ntone 33k
+C7 a2 nc7 1u
+R11 nc7 ntone {22k + (1-hp)*1e9}
+R9 nr9 0 39k
+Rvol_a ntone nout {1 + (1-lvl)*rvol}
+C8 ntone ntw 47n
+
+.control
+  set noaskquit
+  set wr_singlescale
+  set numdgt=9
+  op
+  print v(va) v(vref) v(a1) v(nclip) v(a2) v(nout)
+
+  * --- AC Bode: v1.4 (ge=1, rvol=500k) HP vs LP x Tone 三档 ---
+  foreach h 0 1
+    foreach t 0.0 0.5 1.0
+      alterparam ge=1
+      alterparam rvol=500k
+      alterparam hp=$h
+      alterparam tone=$t
+      alterparam drv=0.5
+      alterparam lvl=1.0
+      reset
+      ac dec 100 20 20k
+      let mg = db(v(nout))
+      let ph = 180/PI*ph(v(nout))
+      wrdata out/ocd_ac_hp{$h}_t{$t} mg ph
+    end
+  end
+
+  * --- 稳态瞬态对比 (0.5s 预热至耦合电容稳态): v1.4 (ge=1, rvol=500k) ---
+  alterparam ge=1
+  alterparam rvol=500k
+  alterparam hp=1
+  alterparam drv=0.7
+  alterparam tone=0.5
+  alterparam lvl=1.0
+  reset
+  save all @m1[ibd] @m2[ibd]
+  tran 20.8333u 2.02 2.00 20.8333u
+  let vclip = v(nclip) - v(vref)
+  meas tran v14_clip_max max vclip
+  meas tran v14_clip_min min vclip
+  meas tran v14_oa1_max max v(oa1)
+  meas tran v14_out_pp pp v(nout)
+  meas tran v14_out_avg avg v(nout)
+  meas tran v14_m1_ibd max @m1[ibd]
+  meas tran v14_m2_ibd max @m2[ibd]
+  wrdata out/ocd_tran_v14.txt v(nout) vclip
+
+  * --- 稳态瞬态对比: v1.7 成对参数 (ge=0, rvol=100k) ---
+  alterparam ge=0
+  alterparam rvol=100k
+  alterparam hp=1
+  alterparam drv=0.7
+  alterparam tone=0.5
+  alterparam lvl=1.0
+  reset
+  save all @m1[ibd] @m2[ibd]
+  tran 20.8333u 2.02 2.00 20.8333u
+  let vclip = v(nclip) - v(vref)
+  meas tran v17_clip_max max vclip
+  meas tran v17_clip_min min vclip
+  meas tran v17_oa1_max max v(oa1)
+  meas tran v17_out_pp pp v(nout)
+  meas tran v17_m1_ibd max @m1[ibd]
+  meas tran v17_m2_ibd max @m2[ibd]
+  wrdata out/ocd_tran_v17.txt v(nout) vclip
+.endc
+.end
